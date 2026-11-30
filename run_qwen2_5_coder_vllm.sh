@@ -25,7 +25,9 @@ source $HOME/$VLLM_FOLDER/$VLLM_VENV_NAME/bin/activate
 
 nohup vllm serve $MODEL_NAME \
     --enable-auto-tool-choice \
-     --tool-call-parser hermes \
-     --host 127.0.0.1 \
-     --port 8000 \
-     > ~/logs/vllm.log 2>&1 &
+    --tool-parser-plugin parser/qwen2_5_coder_tool_parser.py \
+    --tool-call-parser qwen2_5_coder \
+    --chat-template tool_chat_template_qwen2_5_coder.jinja \
+    --host 127.0.0.1 \
+    --port 8000 \
+    > ~/logs/vllm.log 2>&1 &
