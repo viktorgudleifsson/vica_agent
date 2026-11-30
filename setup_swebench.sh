@@ -6,6 +6,7 @@ source ./config/swebench.env
 
 folder=$SWEBENCH_FOLDER
 
+mkdir $folder
 mkdir $folder/results
 mv config $folder/config
 cd $folder
