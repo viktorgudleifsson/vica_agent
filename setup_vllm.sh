@@ -1,4 +1,7 @@
 #!/bin/bash
+mkdir -p $HOME/config
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/config/vllm.env -o $HOME/config/vllm.env
+
 
 source ./config/vllm.env
 
@@ -7,11 +10,15 @@ folder="$VLLM_FOLDER"
 mkdir "$folder"
 cd "$folder"
 
-uv venv --python 3.12 .venv_"$folder"
-source .venv_"$folder"/bin/activate
+python3 -m venv $VLLM_VENV_NAME --python 3.12  > ./setup.log 2>&1
+source $VLLM_VENV_NAME/bin/activate
 
-uv pip install pip
-uv pip install vllm --torch-backend auto
+echo "Installing mini-swe-agent"
+pip install --upgrade pip > ./setup.log 2>&1
+pip install vllm > ./setup.log 2>&1
 
-echo "Setup completed successfully!"
+echo "Fetching files!"
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/run_qwen2_5_coder_vllm.sh -o run_qwen2_5_coder_vllm.sh
+
+echo "vllm setup completed successfully!"
 echo "Environment: $folder/.venv_$folder"
