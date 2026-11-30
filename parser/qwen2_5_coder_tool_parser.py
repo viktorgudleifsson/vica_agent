@@ -22,6 +22,8 @@ try:
     from vllm.entrypoints.openai.chat_completion.protocol import (
         ChatCompletionRequest,
     )
+    
+    ## The import below was changed compared to the original github for the qwen2.5-coder-parser
     from vllm.entrypoints.generate.base.protocol import (
         DeltaFunctionCall,
         DeltaMessage,
@@ -30,6 +32,7 @@ try:
         FunctionCall,
         ToolCall,
     )
+    
 except ImportError:
     # vLLM <= 0.14.x (single protocol module)
     from vllm.entrypoints.openai.protocol import (  # type: ignore[no-redef]
