@@ -13,7 +13,7 @@ cd "$VLLM_FOLDER"
 python3 -m venv $VLLM_VENV_NAME > ./setup.log 2>&1
 source $VLLM_VENV_NAME/bin/activate
 
-echo "Installing vllm"
+echo "Installing vllm!"
 pip install --upgrade pip > ./setup.log 2>&1
 pip install vllm > ./setup.log 2>&1
 
@@ -40,5 +40,7 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/run_qwen2_5_coder_vllm.sh -o run_qwen2_5_coder_vllm.sh
 chmod +x run_qwen2_5_coder_vllm.sh
 
-echo "vllm setup completed successfully!"
+echo "
+--------------------------------------------
+vllm setup completed successfully!"
 echo "Environment: $VLLM_FOLDER/$VLLM_VENV_NAME"
