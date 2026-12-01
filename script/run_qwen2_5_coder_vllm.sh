@@ -7,18 +7,35 @@ PARSER="hermes"
 PORT=8000
 HOST=127.0.0.1
 
-while getopts "size:parser:host:port" opt; do
-    case "$opt" in
-        size) SIZE="$OPTARG" ;;
-        parser) PARSER="$OPTARG";;
-        host) HOST="$OPTARG";;
-        port) PORT="$OPTARG";;
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --size)
+            SIZE="$2"
+            shift 2
+            ;;
+        --parser)
+            PARSER="$2"
+            shift 2
+            ;;
+        --host)
+            HOST="$2"
+            shift 2
+            ;;
+        --port)
+            PORT="$2"
+            shift 2
+            ;;
+        -h|--help)
+            echo "Usage: $0 --size SIZE --parser PARSER --host HOST --port PORT"
+            exit 0
+            ;;
         *)
-            echo "Usage: $0 [-s size of model] [-p parser ('hermes', 'qwen2_5_coder')]"
+            echo "Unknown argument: $1"
             exit 1
             ;;
     esac
 done
+
 
 
 case "$PARSER" in
@@ -29,6 +46,7 @@ case "$PARSER" in
                 ;;
     hermes_custom) PARSER_OPTIONS="--tokenizer $HERMES_CUSTOM_PARSER_FOLDER \
                 --tool-call-parser hermes"
+                ;;
     *) 
         echo "Usage: $0 [-s size of model] [-p parser ('hermes', 'qwen2_5_coder')]"
         exit 1
@@ -55,6 +73,8 @@ export MODEL_NAME
 
 source $HOME/config/vllm.env
 source $HOME/$VLLM_FOLDER/$VLLM_VENV_NAME/bin/activate
+
+echo "$HOME/$VLLM_FOLDER/$VLLM_VENV_NAME"
 
 echo "Chosen model: ${MODEL_NAME}"
 echo "Chosen parser: ${PARSER}"
