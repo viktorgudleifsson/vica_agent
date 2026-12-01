@@ -1,8 +1,5 @@
 agent:
   system_template: |
-    
-agent:
-  system_template: |
     You are a helpful software engineering assistant that can interact
     with a computer shell to solve programming tasks.
 

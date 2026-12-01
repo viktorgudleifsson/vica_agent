@@ -21,8 +21,8 @@ pip install vllm > ./setup.log 2>&1
 echo "Fetching files!"
 mkdir -p parser
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/run_qwen2_5_coder_vllm.sh -o run_qwen2_5_coder_vllm.sh
-curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/qwen2_5_coder_tool_parser -o parser/qwen2_5_coder_tool_parser
-curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/tool_chat_template_qwen2_5_coder.jinja -o parser/qwen2_5_coder_tool_parser
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/qwen2_5_coder_tool_parser.py -o parser/qwen2_5_coder_tool_parser.py
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/tool_chat_template_qwen2_5_coder.jinja -o parser/tool_chat_template_qwen2_5_coder.jinja
 chmod +x run_qwen2_5_coder_vllm.sh
 
 echo "vllm setup completed successfully!"
