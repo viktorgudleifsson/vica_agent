@@ -5,12 +5,9 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
 
 source ./config/swebench.env
 
-folder=$SWEBENCH_FOLDER
-
-mkdir $folder
-mkdir $folder/results
-mv config $folder/config
-cd $folder
+mkdir $SWEBENCH_FOLDER/results
+mv config $SWEBENCH_FOLDER/config
+cd $SWEBENCH_FOLDER
 
 echo "Creating venv!"
 python3 -m venv $SWEBENCH_VENV_NAME > ./setup.log 2>&1
@@ -29,4 +26,4 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
 chmod +x run_swebench.sh
 
 echo "Setup of SWE-bench Lite complete!"
-echo "Environment created: $folder/.venv_$folder"
+echo "Environment created: $SWEBENCH_FOLDER/$SWEBENCH_VENV_NAME"

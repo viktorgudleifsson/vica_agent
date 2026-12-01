@@ -1,10 +1,11 @@
 #!/bin/bash
-mkdir -p $HOME/config $HOME/logs $HOME/parser
+echo "Creating directory!"
+mkdir -p $HOME/config $HOME/logs
 
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/config/vllm.env -o $HOME/config/vllm.env
 
-source ./config/vllm.env
+source $HOME/config/vllm.env
 
 mkdir "$VLLM_FOLDER"
 cd "$VLLM_FOLDER"
@@ -12,13 +13,12 @@ cd "$VLLM_FOLDER"
 python3 -m venv $VLLM_VENV_NAME > ./setup.log 2>&1
 source $VLLM_VENV_NAME/bin/activate
 
-echo "Installing mini-swe-agent"
+echo "Installing vllm"
 pip install --upgrade pip > ./setup.log 2>&1
 pip install vllm > ./setup.log 2>&1
 
-echo "Fetching files!"
-
-mkdir -p parser/qwen2_5_coder parser/hermes_custom
+echo "Fetching parsers!"
+mkdir -p $QWEN2_5_PARSER_FOLDER $HERMES_CUSTOM_PARSER_FOLDER
 # Fetching qwen2_5_coder parser
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/qwen2_5_coder/qwen2_5_coder_tool_parser.py -o $QWEN2_5_PARSER_FOLDER/qwen2_5_coder_tool_parser.py
