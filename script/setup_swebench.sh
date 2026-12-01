@@ -1,6 +1,7 @@
 #!/bin/bash
 mkdir config
-curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/config/swebench.env -o config/swebench.env
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/config/swebench.env -o config/swebench.env
 
 source ./config/swebench.env
 
@@ -20,8 +21,10 @@ pip install --upgrade pip > ./setup.log 2>&1
 pip install mini-swe-agent > ./setup.log 2>&1
 
 echo "Fetching files!"
-curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/swebench.yaml -o swebench.yaml
-curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/run_swebench.sh -o run_swebench.sh
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/prompt/swebench.yaml -o swebench.yaml
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/run_swebench.sh -o run_swebench.sh
 
 chmod +x run_swebench.sh
 
