@@ -1,16 +1,13 @@
 #!/bin/bash
-mkdir -p $HOME/config
-mkdir -p $HOME/logs
+mkdir -p $HOME/config $HOME/logs $HOME/parser
+
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/config/vllm.env -o $HOME/config/vllm.env
 
-
 source ./config/vllm.env
 
-folder="$VLLM_FOLDER"
-
-mkdir "$folder"
-cd "$folder"
+mkdir "$VLLM_FOLDER"
+cd "$VLLM_FOLDER"
 
 python3 -m venv $VLLM_VENV_NAME > ./setup.log 2>&1
 source $VLLM_VENV_NAME/bin/activate
@@ -20,14 +17,28 @@ pip install --upgrade pip > ./setup.log 2>&1
 pip install vllm > ./setup.log 2>&1
 
 echo "Fetching files!"
-mkdir -p parser
+
+mkdir -p parser/qwen2_5_coder parser/hermes_custom
+# Fetching qwen2_5_coder parser
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/qwen2_5_coder/qwen2_5_coder_tool_parser.py -o $QWEN2_5_PARSER_FOLDER/qwen2_5_coder_tool_parser.py
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/qwen2_5_coder/tool_chat_template_qwen2_5_coder.jinja -o $QWEN2_5_PARSER_FOLDER/tool_chat_template_qwen2_5_coder.jinja
+
+# Fetching Hermes_custom parser
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/hermes_custom/chat_template.jinja -o $HERMES_CUSTOM_PARSER_FOLDER/chat_template.jinja
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/hermes_custom/config.json -o $HERMES_CUSTOM_PARSER_FOLDER/config.json
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/hermes_custom/tokenizer.json -o $HERMES_CUSTOM_PARSER_FOLDER/tokenizer.json
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/hermes_custom/tokenizer_config.json -o $HERMES_CUSTOM_PARSER_FOLDER/tokenizer_config.json
+
+
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/run_qwen2_5_coder_vllm.sh -o run_qwen2_5_coder_vllm.sh
-curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/qwen2_5_coder_tool_parser.py -o parser/qwen2_5_coder_tool_parser.py
-curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/tool_chat_template_qwen2_5_coder.jinja -o parser/tool_chat_template_qwen2_5_coder.jinja
 chmod +x run_qwen2_5_coder_vllm.sh
 
 echo "vllm setup completed successfully!"
-echo "Environment: $folder/.venv_$folder"
+echo "Environment: $VLLM_FOLDER/$VLLM_VENV_NAME"

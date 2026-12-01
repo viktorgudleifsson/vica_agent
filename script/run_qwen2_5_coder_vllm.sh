@@ -4,11 +4,15 @@ source $HOME/config/vllm.env
 PARSER_OPTIONS="--tool-call-parser hermes"
 SIZE="7B"
 PARSER="hermes"
+PORT=8000
+HOST=127.0.0.1
 
-while getopts "s:p:" opt; do
+while getopts "size:parser:host:port" opt; do
     case "$opt" in
-        s) SIZE="$OPTARG" ;;
-        p) PARSER="$OPTARG";;
+        size) SIZE="$OPTARG" ;;
+        parser) PARSER="$OPTARG";;
+        host) HOST="$OPTARG";;
+        port) PORT="$OPTARG";;
         *)
             echo "Usage: $0 [-s size of model] [-p parser ('hermes', 'qwen2_5_coder')]"
             exit 1
@@ -19,10 +23,12 @@ done
 
 case "$PARSER" in
     hermes) ;;
-    qwen2_5_coder)  PARSER_OPTIONS="--tool-parser-plugin $HOME/$VLLM_FOLDER/parser/qwen2_5_coder_tool_parser.py \
+    qwen2_5_coder)  PARSER_OPTIONS="--tool-parser-plugin $QWEN2_5_PARSER_FOLDER/qwen2_5_coder_tool_parser.py \
                 --tool-call-parser qwen2_5_coder \
-                --chat-template $HOME/$VLLM_FOLDER/parser/tool_chat_template_qwen2_5_coder.jinja"
+                --chat-template $QWEN2_5_PARSER_FOLDER/tool_chat_template_qwen2_5_coder.jinja"
                 ;;
+    hermes_custom) PARSER_OPTIONS="--tokenizer $HERMES_CUSTOM_PARSER_FOLDER \
+                --tool-call-parser hermes"
     *) 
         echo "Usage: $0 [-s size of model] [-p parser ('hermes', 'qwen2_5_coder')]"
         exit 1
@@ -31,7 +37,7 @@ esac
 
 case "$SIZE" in
     7B)
-        export MODEL_NAME=Qwen/Qwen2.5-Coder-7B-Instruct-GPTQ-Int4
+        export MODEL_NAME=Qwen/Qwen2.5-Coder-7B-Instruct
         ;;
     14B)
         export MODEL_NAME=Qwen/Qwen2.5-Coder-14B-Instruct
@@ -56,6 +62,6 @@ echo "Chosen parser: ${PARSER}"
 nohup vllm serve $MODEL_NAME \
     --enable-auto-tool-choice \
     $PARSER_OPTIONS \
-    --host 127.0.0.1 \
-    --port 8000 \
+    --host $HOST \
+    --port $PORT \
     > ~/logs/vllm.log 2>&1 &
