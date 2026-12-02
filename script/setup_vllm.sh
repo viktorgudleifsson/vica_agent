@@ -11,8 +11,8 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
 
 source $HOME/config/vllm.env
 
-mkdir "$VLLM_FOLDER"
-cd "$VLLM_FOLDER"
+mkdir "$HOME/$VLLM_FOLDER"
+cd "$HOME/$VLLM_FOLDER"
 
 python3 -m venv $VLLM_VENV_NAME > ./setup.log 2>&1
 source $VLLM_VENV_NAME/bin/activate
