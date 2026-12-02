@@ -1,17 +1,85 @@
+#!/bin/bash
 export MSWEA_COST_TRACKING=ignore_errors
+
+set -Eeuo pipefail
+trap 'echo "ERROR: Script failed at line $LINENO (exit code $?)"' ERR
 
 source ./config/swebench.env
 source $SWEBENCH_VENV_NAME/bin/activate
 
 OUTPUT_DIR="results/output_${MODEL_NAME//./_}_$(date +%Y%m%d_%H%M)"
+WORKERS=1
+SLICE=0:
+SPLIT=dev
+SUBSET=lite
+SIZE=7B
 
+
+HELP_MSG="Usage: $0 
+            --size SIZE (Size of the model)
+            --subset SUBSET (Which subset of SWE-bench [default: lite])
+            --split SPLIT (dev: for development set, test: for full set [default:dev])
+            --slice SLICE (Slice the dataset)
+            --workers WORKERS (Amount of workers)"
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --subset)
+            SUBSET="$2"
+            shift 2
+            ;;
+        --split)
+            SPLIT="$2"
+            shift 2
+            ;;
+        --slice)
+            SLICE="$2"
+            shift 2
+            ;;
+        --workers)
+            WORKERS="$2"
+            shift 2
+            ;;
+        --size)
+            SIZE="$2"
+            shift 2
+            ;;
+        -h|--help)
+            echo $HELP_MSG
+            exit 0
+            ;;
+        *)
+            echo "Unknown argument: $1"
+            echo $HELP_MSG
+            exit 1
+            ;;
+    esac
+done
+
+
+case "$SIZE" in
+    7B)
+        export MODEL_NAME=Qwen/Qwen2.5-Coder-7B-Instruct
+        ;;
+    14B)
+        export MODEL_NAME=Qwen/Qwen2.5-Coder-14B-Instruct
+        ;;
+    32B)
+        export MODEL_NAME=Qwen/Qwen2.5-Coder-32B-Instruct
+        ;;
+    *)
+        echo "$size is an invalid size"
+        exit 1
+        ;;
+esac
 
 mini-extra swebench \
+    --subset $SUBSET \
+    --split $SPLIT \
     --config ./swebench.yaml \
     --model "$MODEL_PROVIDER/$MODEL_NAME" \
-    --workers 1 \
+    --workers WORKERS \
     --slice 0:1 \
-    --shuffle \
     --environment-class "$ENVIRONMENT_CLASS" \
     --output $OUTPUT_DIR
 

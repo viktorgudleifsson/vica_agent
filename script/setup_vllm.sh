@@ -1,5 +1,7 @@
 #!/bin/bash
-set -e
+# Catches if some command fails to run
+set -Eeuo pipefail
+trap 'echo "ERROR: Script failed at line $LINENO (exit code $?)"' ERR
 
 echo "Creating directory!"
 mkdir -p $HOME/config $HOME/logs
@@ -21,7 +23,7 @@ pip install vllm > ./setup.log 2>&1
 
 echo "Fetching parsers!"
 mkdir -p $QWEN2_5_PARSER_FOLDER $HERMES_CUSTOM_PARSER_FOLDER
-# Fetching qwen2_5_coder parser
+# Fetching qwen2_5_coder parser (FOR NOW OUTDATED)
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/qwen2_5_coder/qwen2_5_coder_tool_parser.py -o $QWEN2_5_PARSER_FOLDER/qwen2_5_coder_tool_parser.py
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
@@ -39,8 +41,8 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
 
 
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/run_qwen2_5_coder_vllm.sh -o run_qwen2_5_coder_vllm.sh
-chmod +x run_qwen2_5_coder_vllm.sh
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/$RUN_SCRIPT_NAME.sh -o $RUN_SCRIPT_NAME.sh
+chmod +x $RUN_SCRIPT_NAME.sh
 
 echo "
 --------------------------------------------

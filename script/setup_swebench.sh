@@ -1,4 +1,8 @@
 #!/bin/bash
+# Catches if some command fails to run
+set -Eeuo pipefail
+trap 'echo "ERROR: Script failed at line $LINENO (exit code $?)"' ERR
+
 mkdir config
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/config/swebench.env -o config/swebench.env
@@ -20,6 +24,8 @@ pip install mini-swe-agent > ./setup.log 2>&1
 echo "Fetching files!"
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/prompt/swebench.yaml -o swebench.yaml
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/prompt/swebench_hermes_custom.yaml -o swebench.yaml
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/run_swebench.sh -o run_swebench.sh
 

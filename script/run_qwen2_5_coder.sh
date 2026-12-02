@@ -6,6 +6,9 @@ SIZE="7B"
 PARSER="hermes"
 PORT=8000
 HOST=127.0.0.1
+GPU_UTIL=0.45
+MAX_MODEL_LEN=16384
+MAX_NUM_SEQ=1
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -25,8 +28,27 @@ while [[ $# -gt 0 ]]; do
             PORT="$2"
             shift 2
             ;;
+        --gpu-util)
+            GPU_UTIL="$2"
+            shift 2
+            ;;
+        --max-model-len)
+            MAX_MODEL_LEN="$2"
+            shift 2
+            ;;
+        --max-seq)
+            MAX_NUM_SEQ="$2"
+            shift 2
+            ;;
         -h|--help)
-            echo "Usage: $0 --size SIZE --parser PARSER --host HOST --port PORT"
+            echo "Usage: $0 
+            --size SIZE (Size of the model)
+            --parser PARSER (Tool parser)
+            --host HOST (Host name)
+            --port PORT (Port number)
+            --gpu-util GPU_MEMORY_UTILIZATION (Percentage of GPU memory to be used)
+            --max-model-len MAX_MODEL_LEN (Model context length)
+            --max-seq MAX_NUM_SEQ (Maximum number of requests the scheduler admits into RUNNING)" 
             exit 0
             ;;
         *)
@@ -84,4 +106,7 @@ nohup vllm serve $MODEL_NAME \
     $PARSER_OPTIONS \
     --host $HOST \
     --port $PORT \
+    --max-model-len $MAX_MODEL_LEN \
+    --max-num-active-seqs $MAX_NUM_SEQ \
+    --gpu-memory-utilization $GPU_UTIL
     > ~/logs/vllm.log 2>&1 &
