@@ -1,3 +1,17 @@
 # vica_agent
 This is a test repository for developing an harness and agent to be used with vLLM.
 
+The benchmark we are running is SWE-bench Lite, containing the following repositories:
+
+*Repository (number of appearances in Lite)*
+- *django (127):*       https://github.com/django/django
+- *sympy (80):*         https://github.com/sympy/sympy
+- *pytest (20):*        https://github.com/pytest-dev/pytest
+- *matplotlib (18):*    https://github.com/matplotlib/matplotlib
+- *sphinx (15):*        https://github.com/sphinx-doc/sphinx
+- *scikit-learn (12):*  https://github.com/scikit-learn/scikit-learn
+- *astropy (10):*       https://github.com/astropy/astropy
+- *xarray (8):*         https://github.com/pydata/xarray
+- *requests (4):*       https://github.com/psf/requests
+- *pylint (3):*         https://github.com/pylint-dev/pylint
+- *flask (2):*          https://github.com/pallets/flask
