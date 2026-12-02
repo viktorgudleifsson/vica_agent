@@ -13,6 +13,7 @@ SLICE=0:
 SPLIT=dev
 SUBSET=lite
 SIZE=7B
+PROMPT=swebench
 
 
 HELP_MSG="
@@ -58,6 +59,15 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+case "$PROMPT" in
+    swebench) PROMPT_CONFIG=$PROMPT_FOLDER/swebench.yaml;;
+    hermes_custom)  PROMPT_CONFIG=$PROMPT_FOLDER/swebench_hermes_custom.yaml ;;
+    *) 
+        echo "Prompt configuration does not exist!"
+        exit 1
+        ;;
+esac
+
 
 case "$SIZE" in
     7B)
@@ -78,7 +88,7 @@ esac
 mini-extra swebench \
     --subset $SUBSET \
     --split $SPLIT \
-    --config ./swebench.yaml \
+    --config $PROMPT_CONFIG \
     --model "$MODEL_PROVIDER/$MODEL_NAME" \
     --workers $WORKERS \
     --slice $SLICE \

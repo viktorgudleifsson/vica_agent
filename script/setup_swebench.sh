@@ -9,7 +9,7 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
 
 source ./config/swebench.env
 
-mkdir $SWEBENCH_FOLDER/results
+mkdir $SWEBENCH_FOLDER/results $SWEBENCH_FOLDER/prompt
 mv config $SWEBENCH_FOLDER/config
 cd $SWEBENCH_FOLDER
 
@@ -25,7 +25,7 @@ echo "Fetching files!"
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/prompt/swebench.yaml -o swebench.yaml
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/prompt/swebench_hermes_custom.yaml -o swebench.yaml
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/prompt/swebench_hermes_custom.yaml -o $PROMPT_FOLDER/swebench.yaml
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/run_swebench.sh -o run_swebench.sh
 
