@@ -10,6 +10,15 @@ GPU_UTIL=0.45
 MAX_MODEL_LEN=16384
 MAX_NUM_SEQ=1
 
+HELP_MSG="Usage: $0 
+            --size SIZE (Size of the model)
+            --parser PARSER (Tool parser)
+            --host HOST (Host name)
+            --port PORT (Port number)
+            --gpu-util GPU_MEMORY_UTILIZATION (Percentage of GPU memory to be used)
+            --max-model-len MAX_MODEL_LEN (Model context length)
+            --max-seq MAX_NUM_SEQ (Maximum number of requests the scheduler admits into RUNNING)" 
+
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --size)
@@ -41,18 +50,12 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         -h|--help)
-            echo "Usage: $0 
-            --size SIZE (Size of the model)
-            --parser PARSER (Tool parser)
-            --host HOST (Host name)
-            --port PORT (Port number)
-            --gpu-util GPU_MEMORY_UTILIZATION (Percentage of GPU memory to be used)
-            --max-model-len MAX_MODEL_LEN (Model context length)
-            --max-seq MAX_NUM_SEQ (Maximum number of requests the scheduler admits into RUNNING)" 
+            printf "$HELP_MSG"
             exit 0
             ;;
         *)
             echo "Unknown argument: $1"
+            printf "$HELP_MSG"
             exit 1
             ;;
     esac

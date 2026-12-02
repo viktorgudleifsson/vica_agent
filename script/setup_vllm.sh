@@ -44,7 +44,6 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/$RUN_SCRIPT_NAME.sh -o $RUN_SCRIPT_NAME.sh
 chmod +x $RUN_SCRIPT_NAME.sh
 
-echo "
---------------------------------------------
+printf "\n--------------------------------------------
 vllm setup completed successfully!"
-echo "Environment: $VLLM_FOLDER/$VLLM_VENV_NAME"
+printf "\nEnvironment: $VLLM_FOLDER/$VLLM_VENV_NAME"

@@ -31,5 +31,6 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
 
 chmod +x run_swebench.sh
 
-echo "Setup of SWE-bench Lite complete!"
-echo "Environment created: $SWEBENCH_FOLDER/$SWEBENCH_VENV_NAME"
+printf "\n--------------------------------------------
+Setup of SWE-bench Lite complete!"
+printf "Environment created: $SWEBENCH_FOLDER/$SWEBENCH_VENV_NAME"

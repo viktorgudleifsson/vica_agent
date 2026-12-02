@@ -15,12 +15,14 @@ SUBSET=lite
 SIZE=7B
 
 
-HELP_MSG="Usage: $0 
-            --size SIZE (Size of the model)
-            --subset SUBSET (Which subset of SWE-bench [default: lite])
-            --split SPLIT (dev: for development set, test: for full set [default:dev])
-            --slice SLICE (Slice the dataset)
-            --workers WORKERS (Amount of workers)"
+HELP_MSG="
+Usage: $0 
+    --size SIZE (Size of the model)
+    --subset SUBSET (Which subset of SWE-bench [default: lite])
+    --split SPLIT (dev: for development set, test: for full set [default:dev])
+    --slice SLICE (Slice the dataset)
+    --workers WORKERS (Amount of workers)
+    "
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -45,12 +47,12 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         -h|--help)
-            echo $HELP_MSG
+            printf "$HELP_MSG"
             exit 0
             ;;
         *)
-            echo "Unknown argument: $1"
-            echo $HELP_MSG
+            printf "Unknown argument: $1\n"
+            printf "$HELP_MSG"
             exit 1
             ;;
     esac
@@ -68,7 +70,7 @@ case "$SIZE" in
         export MODEL_NAME=Qwen/Qwen2.5-Coder-32B-Instruct
         ;;
     *)
-        echo "$size is an invalid size"
+        printf "\n$SIZE is an invalid size!\nChoose between '7B', '14B' and '32B'"
         exit 1
         ;;
 esac
@@ -78,8 +80,8 @@ mini-extra swebench \
     --split $SPLIT \
     --config ./swebench.yaml \
     --model "$MODEL_PROVIDER/$MODEL_NAME" \
-    --workers WORKERS \
-    --slice 0:1 \
+    --workers $WORKERS \
+    --slice $SLICE \
     --environment-class "$ENVIRONMENT_CLASS" \
     --output $OUTPUT_DIR
 
