@@ -7,7 +7,6 @@ trap 'echo "ERROR: Script failed at line $LINENO (exit code $?)"' ERR
 source ./config/swebench.env
 source $SWEBENCH_VENV_NAME/bin/activate
 
-OUTPUT_DIR="results/output_${MODEL_NAME//./_}_$(date +%Y%m%d_%H%M)"
 WORKERS=1
 SLICE=0:
 SPLIT=dev
@@ -23,6 +22,8 @@ Usage: $0
     --split SPLIT (dev: for development set, test: for full set [default:dev])
     --slice SLICE (Slice the dataset)
     --workers WORKERS (Amount of workers)
+    --prompt PROMPT (What prompt configuration to use)
+    \n
     "
 
 while [[ $# -gt 0 ]]; do
@@ -45,6 +46,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --size)
             SIZE="$2"
+            shift 2
+            ;;
+        --prompt)
+            PROMPT="$2"
             shift 2
             ;;
         -h|--help)
@@ -84,6 +89,22 @@ case "$SIZE" in
         exit 1
         ;;
 esac
+
+OUTPUT_DIR="results/output_${MODEL_NAME//./_}_$(date +%Y%m%d_%H%M)"
+
+
+printf "
+\nRunning $MODEL_NAME
+With these settings:
+--subset $SUBSET 
+--split $SPLIT 
+--config $PROMPT_CONFIG 
+--model "$MODEL_PROVIDER/$MODEL_NAME" 
+--workers $WORKERS 
+--slice $SLICE 
+--environment-class "$ENVIRONMENT_CLASS" 
+--output $OUTPUT_DIR
+\n"
 
 mini-extra swebench \
     --subset $SUBSET \

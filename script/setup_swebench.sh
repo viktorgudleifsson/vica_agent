@@ -3,13 +3,13 @@
 set -Eeuo pipefail
 trap 'echo "ERROR: Script failed at line $LINENO (exit code $?)"' ERR
 
-mkdir config
+mkdir -p config
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/config/swebench.env -o config/swebench.env
 
 source ./config/swebench.env
 
-mkdir $SWEBENCH_FOLDER/results $SWEBENCH_FOLDER/prompt
+mkdir -p $SWEBENCH_FOLDER/results $SWEBENCH_FOLDER/prompt
 mv config $SWEBENCH_FOLDER/config
 cd $SWEBENCH_FOLDER
 
@@ -25,7 +25,7 @@ echo "Fetching files!"
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/prompt/swebench.yaml -o swebench.yaml
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/prompt/swebench_hermes_custom.yaml -o $PROMPT_FOLDER/swebench.yaml
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/prompt/swebench_hermes_custom.yaml -o $PROMPT_FOLDER/swebench_hermes_custom.yaml
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/run_swebench.sh -o run_swebench.sh
 
