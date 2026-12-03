@@ -23,9 +23,9 @@ mkdir "$HOME/$VLLM_FOLDER"
 cd "$HOME/$VLLM_FOLDER"
 
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/uv.lock -o $HOME/$VLLM_FOLDER/uv.lock
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/uv.lock -o $HOME/$VLLM_FOLDER/uv.lock
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/pyproject.toml -o $HOME/$VLLM_FOLDER/pyproject.toml
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/pyproject.toml -o $HOME/$VLLM_FOLDER/pyproject.toml
 
 
 echo "Fetching packages with uv sync"
