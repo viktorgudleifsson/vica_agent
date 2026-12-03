@@ -2,11 +2,21 @@
 
 ## vLLM
 
-### setup_vllm
-The `setup_vllm.sh` creates and installs relevant libraries and packages, along with creating or fetching relevant folders for logging, configuration and run script. The structure of the setup script is the following:
-- Fetch the `config file` for vllm from git and export environment variables.
-- Create `vllm folder`, `venv` and install `vllm` using pip.
-- Fetch custom parsers and run script from git.
+### setup_dgx_spark_vllm
+`setup_dgx_spark_vllm` sets up the vllm and required packages for the *DGX Spark* using `uv sync`. This setup is specific for the *DGX Spark* if you are using another machine use `setup_generic_vllm.sh`. `setup_dgx_spark_vllm` can be fetched using: 
+```
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/script/setup_dgx_spark_vllm.sh -o $HOME/setup_dgx_spark_vllm.sh
+chmod +x $HOME/setup_dgx_spark_vllm.sh
+```
+
+### setup_generic_vllm
+`setup_generic_vllm` is more generic and can be used for machines other than *DGX_Spark*. The download is done using uv and pip. Fetching the setup can be done using the following:
+```
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/script/setup_generic_vllm.sh -o $HOME/setup_generic_vllm.sh
+chmod +x $HOME/setup_generic_vllm.sh
+```
 
 ### run_qwen2_5_coder
 The `run_qwen2_5_coder.sh` is used to run the Qwen/Qwen2.5-Coder-XB-Instruct models for model sizes (7B, 14B, 32B). The script can be run using different flags seen below along with the `vllm serve` command:
@@ -33,25 +43,3 @@ nohup vllm serve $MODEL_NAME \
 ```
 
 
-## SWE-bench
-
-### setup_swebench
-The `setup_swebench.sh` creates and fetches the `minisweagent`. The structure of the setup script is the following:
-- Fetch the `config file` for swebench from git and export environment variables.
-- Create `swebench folder`, `venv` and install `mini-swe-agent` using pip.
-- Fetching prompt instructions and run script from git.
-
-### run_swebench
-The `run_swebench.sh` runs the benchmark SWE-bench Lite and sends requests to `http://localhost:8000/v1`. The benchmark run looks like below:
-
-```
-mini-extra swebench \
-    --subset $SUBSET \
-    --split $SPLIT \
-    --config ./swebench.yaml \
-    --model "$MODEL_PROVIDER/$MODEL_NAME" \
-    --workers WORKERS \
-    --slice 0:1 \
-    --environment-class "$ENVIRONMENT_CLASS" \
-    --output $OUTPUT_DIR
-```
