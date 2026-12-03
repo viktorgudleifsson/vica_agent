@@ -3,6 +3,14 @@
 set -Eeuo pipefail
 trap 'echo "ERROR: Script failed at line $LINENO (exit code $?)"' ERR
 
+# uv is not installed!
+if !command -v uv >/dev/null 2>&1; then
+    echo "uv is not installed"
+    echo "To install uv run: 'curl -LsSf https://astral.sh/uv/install.sh | sh'"
+    exit 1
+fi
+
+echo "The setup will be logged to $HOME/logs/vllm_setup.log"
 echo "Creating directory!"
 mkdir -p $HOME/config $HOME/logs
 
@@ -14,22 +22,28 @@ source $HOME/config/vllm.env
 mkdir "$HOME/$VLLM_FOLDER"
 cd "$HOME/$VLLM_FOLDER"
 
-python3 -m venv $VLLM_VENV_NAME > ./setup.log 2>&1
-source $VLLM_VENV_NAME/bin/activate
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/uv.lock -o $HOME/$VLLM_FOLDER/uv.lock
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/pyproject.toml -o $HOME/$VLLM_FOLDER/pyproject.toml
 
-echo "Installing vllm!"
-pip install --upgrade pip > ./setup.log 2>&1
-pip install vllm > ./setup.log 2>&1
+
+uv sync --frozen
+
+# Install kernels
+vllm download-kernels >> $HOME/logs/setup_vllm.log 2>&1
 
 echo "Fetching parsers!"
-mkdir -p $QWEN2_5_PARSER_FOLDER $HERMES_CUSTOM_PARSER_FOLDER
+
 # Fetching qwen2_5_coder parser (FOR NOW OUTDATED)
-curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/qwen2_5_coder/qwen2_5_coder_tool_parser.py -o $QWEN2_5_PARSER_FOLDER/qwen2_5_coder_tool_parser.py
-curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/qwen2_5_coder/tool_chat_template_qwen2_5_coder.jinja -o $QWEN2_5_PARSER_FOLDER/tool_chat_template_qwen2_5_coder.jinja
+# mkdir -p $QWEN2_5_PARSER_FOLDER 
+# curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+#     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/qwen2_5_coder/qwen2_5_coder_tool_parser.py -o $QWEN2_5_PARSER_FOLDER/qwen2_5_coder_tool_parser.py
+# curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+#     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/qwen2_5_coder/tool_chat_template_qwen2_5_coder.jinja -o $QWEN2_5_PARSER_FOLDER/tool_chat_template_qwen2_5_coder.jinja
 
 # Fetching Hermes_custom parser
+mkdir -p $HERMES_CUSTOM_PARSER_FOLDER
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/parser/hermes_custom/chat_template.jinja -o $HERMES_CUSTOM_PARSER_FOLDER/chat_template.jinja
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
@@ -41,7 +55,7 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
 
 
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/$RUN_SCRIPT_NAME.sh -o $RUN_SCRIPT_NAME.sh
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/$RUN_SCRIPT_NAME.sh -o $HOME/$RUN_SCRIPT_NAME.sh
 chmod +x $RUN_SCRIPT_NAME.sh
 
 printf "\n--------------------------------------------

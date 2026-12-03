@@ -23,11 +23,11 @@ pip install mini-swe-agent > ./setup.log 2>&1
 
 echo "Fetching files!"
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/prompt/swebench.yaml -o swebench.yaml
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/prompt/swebench.yaml -o $PROMPT_FOLDER/swebench.yaml
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/prompt/swebench_hermes_custom.yaml -o $PROMPT_FOLDER/swebench_hermes_custom.yaml
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/run_swebench.sh -o run_swebench.sh
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/run_swebench.sh -o $HOME/run_swebench.sh
 
 chmod +x run_swebench.sh
 
