@@ -4,8 +4,9 @@ export MSWEA_COST_TRACKING=ignore_errors
 set -Eeuo pipefail
 trap 'echo "ERROR: Script failed at line $LINENO (exit code $?)"' ERR
 
-source ./config/swebench.env
-source $SWEBENCH_VENV_NAME/bin/activate
+source $HOME/.config/mini-swe-agent/.env
+source $SWEBENCH_PATH/config/swebench.env
+source $SWEBENCH_PATH/$SWEBENCH_VENV_NAME/bin/activate
 
 WORKERS=1
 SLICE=0:
@@ -65,8 +66,8 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$PROMPT" in
-    swebench) PROMPT_CONFIG=$PROMPT_FOLDER/swebench.yaml;;
-    hermes_custom)  PROMPT_CONFIG=$PROMPT_FOLDER/swebench_hermes_custom.yaml ;;
+    swebench) PROMPT_CONFIG=$SWEBENCH_PATH/$PROMPT_FOLDER/swebench.yaml;;
+    hermes_custom)  PROMPT_CONFIG=$SWEBENCH_PATH/$PROMPT_FOLDER/swebench_hermes_custom.yaml ;;
     *) 
         echo "Prompt configuration does not exist!"
         exit 1
@@ -90,7 +91,7 @@ case "$SIZE" in
         ;;
 esac
 
-OUTPUT_DIR="results/${MODEL_NAME//./_}/$(date +%Y%m%d_%H%M)"
+OUTPUT_DIR="$SWEBENCH_PATH/results/${MODEL_NAME//./_}/output_$(date +%Y%m%d_%H%M)"
 
 
 printf "
