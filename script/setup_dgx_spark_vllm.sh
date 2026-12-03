@@ -28,8 +28,12 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/pyproject.toml -o $HOME/$VLLM_FOLDER/pyproject.toml
 
 
-uv sync --frozen
+echo "Fetching packages with uv sync"
+uv sync --frozen > $HOME/logs/setup_vllm.log 2>&1
 
+source .venv/bin/activate
+
+echo "Downloading kernels for vllm"
 # Install kernels
 vllm download-kernels >> $HOME/logs/setup_vllm.log 2>&1
 
@@ -56,8 +60,8 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
 
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/$RUN_SCRIPT_NAME.sh -o $HOME/$RUN_SCRIPT_NAME.sh
-chmod +x $RUN_SCRIPT_NAME.sh
+chmod +x $HOME/$RUN_SCRIPT_NAME.sh
 
 printf "\n--------------------------------------------
 vllm setup completed successfully!"
-printf "\nEnvironment: $VLLM_FOLDER/$VLLM_VENV_NAME"
+printf "\nEnvironment: $VLLM_FOLDER/$VLLM_VENV_NAME\n\n"

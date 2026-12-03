@@ -1,6 +1,14 @@
 # vica_agent
 This is a test repository for developing an harness and agent to be used with vLLM.
 
+To fetch the setup scripts use the following commands:
+*setup_dgx_spark_vllm:* 
+```
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/setup_dgx_spark_vllm.sh -o $HOME/setup_dgx_spark_vllm.sh
+chmod +x setup_dgx_spark_vllm.sh
+```
+
 The benchmark we are running is SWE-bench Lite, containing the following repositories:
 
 *Repository (number of appearances in Lite)*
