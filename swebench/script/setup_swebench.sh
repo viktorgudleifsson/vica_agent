@@ -13,8 +13,9 @@ fi
 CURRENT_PATH=$(pwd)
 
 mkdir -p config
+echo "Fetching config!"
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/swebench/config/swebench.env -o config/swebench.env
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/swebench/config/swebench.env -o config/swebench.env > ./setup.log 2>&1
 
 printf "\nPROJECT_PATH=$CURRENT_PATH\n" >> config/swebench.env
 source ./config/swebench.env
@@ -23,14 +24,15 @@ mkdir -p $PROJECT_PATH/$SWEBENCH_FOLDER/results $PROJECT_PATH/$SWEBENCH_FOLDER/p
 mv config $PROJECT_PATH/$SWEBENCH_FOLDER/config
 cd $PROJECT_PATH/$SWEBENCH_FOLDER
 
+echo "Fetching pyproject.toml and uv.lock!"
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/uv.lock -o $PROJECT_PATH/$SWEBENCH_FOLDER/uv.lock
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/uv.lock -o $PROJECT_PATH/$SWEBENCH_FOLDER/uv.lock >> ./setup.log 2>&1
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/pyproject.toml -o $PROJECT_PATH/$SWEBENCH_FOLDER/pyproject.toml
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/pyproject.toml -o $PROJECT_PATH/$SWEBENCH_FOLDER/pyproject.toml >> ./setup.log 2>&1
 
 
 echo "Fetching venv using uv sync!"
-uv sync --frozen > ./setup.log 2>&1
+uv sync --frozen >> ./setup.log 2>&1
 
 source .venv/bin/activate
 
