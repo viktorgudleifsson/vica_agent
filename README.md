@@ -11,14 +11,14 @@ To fetch the setup scripts use the following commands:
 ```
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/script/setup_dgx_spark_vllm.sh -o $HOME/setup_dgx_spark_vllm.sh
-chmod +x setup_dgx_spark_vllm.sh
+chmod +x $HOME/setup_dgx_spark_vllm.sh
 ```
 
 *setup_generic_vllm (setup file sent to home directory):* 
 ```
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/script/setup_generic_vllm.sh -o $HOME/setup_generic_vllm.sh
-chmod +x setup_generic_vllm.sh
+chmod +x $HOME/setup_generic_vllm.sh
 ```
 
 *setup_swebench (setup file is set to your current path):* 

@@ -20,6 +20,8 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
 printf "\nPROJECT_PATH=$CURRENT_PATH\n" >> config/swebench.env
 source ./config/swebench.env
 
+printf "\nSWEBENCH_PATH=$PROJECT_PATH/$SWEBENCH_FOLDER\n" >> $HOME/.config/mini-swe-agent/.env
+
 mkdir -p $PROJECT_PATH/$SWEBENCH_FOLDER/results $PROJECT_PATH/$SWEBENCH_FOLDER/prompt
 mv config $PROJECT_PATH/$SWEBENCH_FOLDER/config
 cd $PROJECT_PATH/$SWEBENCH_FOLDER

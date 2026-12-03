@@ -90,7 +90,7 @@ case "$SIZE" in
         ;;
 esac
 
-OUTPUT_DIR="results/output_${MODEL_NAME//./_}_$(date +%Y%m%d_%H%M)"
+OUTPUT_DIR="results/${MODEL_NAME//./_}/$(date +%Y%m%d_%H%M)"
 
 
 printf "
