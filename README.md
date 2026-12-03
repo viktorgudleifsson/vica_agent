@@ -7,24 +7,24 @@ uv version used is `0.13.12`!
 To download `uv 0.13.12` use the following command: `curl -LsSf https://astral.sh/uv/0.13.12/install.sh | sh`
 
 To fetch the setup scripts use the following commands:
-*setup_dgx_spark_vllm:* 
+*setup_dgx_spark_vllm (setup file sent to home directory):* 
 ```
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/setup_dgx_spark_vllm.sh -o $HOME/setup_dgx_spark_vllm.sh
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/script/setup_dgx_spark_vllm.sh -o $HOME/setup_dgx_spark_vllm.sh
 chmod +x setup_dgx_spark_vllm.sh
 ```
 
-*setup_generic_vllm:* 
+*setup_generic_vllm (setup file sent to home directory):* 
 ```
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/setup_generic_vllm.sh -o $HOME/setup_generic_vllm.sh
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/script/setup_generic_vllm.sh -o $HOME/setup_generic_vllm.sh
 chmod +x setup_generic_vllm.sh
 ```
 
-*setup_swebench:* 
+*setup_swebench (setup file is set to your current path):* 
 ```
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/setup_swebench.sh -o $HOME/setup_swebench.sh
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/swebench/script/setup_swebench.sh -o setup_swebench.sh
 chmod +x setup_swebench.sh
 ```
 

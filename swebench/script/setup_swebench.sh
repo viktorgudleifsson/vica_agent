@@ -24,9 +24,9 @@ mv config $PROJECT_PATH/$SWEBENCH_FOLDER/config
 cd $PROJECT_PATH/$SWEBENCH_FOLDER
 
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/uv.lock -o $HOME/$VLLM_FOLDER/uv.lock
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/uv.lock -o $PROJECT_PATH/$SWEBENCH_FOLDER/uv.lock
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/pyproject.toml -o $HOME/$VLLM_FOLDER/pyproject.toml
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/pyproject.toml -o $PROJECT_PATH/$SWEBENCH_FOLDER/pyproject.toml
 
 
 echo "Fetching venv using uv sync!"
