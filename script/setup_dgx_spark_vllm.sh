@@ -6,7 +6,7 @@ trap 'echo "ERROR: Script failed at line $LINENO (exit code $?)"' ERR
 # uv is not installed!
 if !command -v uv >/dev/null 2>&1; then
     echo "uv is not installed"
-    echo "To install uv run: 'curl -LsSf https://astral.sh/uv/install.sh | sh'"
+    echo "To install uv run: 'curl -LsSf https://astral.sh/uv/0.13.12/install.sh | sh'"
     exit 1
 fi
 

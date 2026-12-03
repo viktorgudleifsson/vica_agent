@@ -1,6 +1,9 @@
 # vica_agent
 This is a test repository for developing an harness and agent to be used with vLLM.
 
+uv version used is `0.13.12`!
+To download `uv 0.13.12` use the following command: `curl -LsSf https://astral.sh/uv/0.13.12/install.sh | sh`
+
 To fetch the setup scripts use the following commands:
 *setup_dgx_spark_vllm:* 
 ```
@@ -14,6 +17,13 @@ chmod +x setup_dgx_spark_vllm.sh
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/setup_generic_vllm.sh -o $HOME/setup_generic_vllm.sh
 chmod +x setup_generic_vllm.sh
+```
+
+*setup_swebench:* 
+```
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/setup_swebench.sh -o $HOME/setup_swebench.sh
+chmod +x setup_swebench.sh
 ```
 
 The benchmark we are running is SWE-bench Lite, containing the following repositories:

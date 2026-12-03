@@ -3,6 +3,13 @@
 set -Eeuo pipefail
 trap 'echo "ERROR: Script failed at line $LINENO (exit code $?)"' ERR
 
+# uv is not installed!
+if !command -v uv >/dev/null 2>&1; then
+    echo "uv is not installed"
+    echo "To install uv run: 'curl -LsSf https://astral.sh/uv/0.13.12/install.sh | sh'"
+    exit 1
+fi 
+
 echo "The setup will be logged to $HOME/logs/vllm_setup.log"
 echo "Creating directory!"
 mkdir -p $HOME/config $HOME/logs
@@ -15,16 +22,10 @@ source $HOME/config/vllm.env
 mkdir "$HOME/$VLLM_FOLDER"
 cd "$HOME/$VLLM_FOLDER"
 
-# uv is not installed!
-if !command -v uv >/dev/null 2>&1; then
-    echo "uv is not installed"
-    echo "To install uv run: 'curl -LsSf https://astral.sh/uv/install.sh | sh'"
-    exit 1
-fi 
 
 echo "Setting up venv!"
 # Downloading venv
-uv venv --python 3.12 $VLLM_VENV_NAME > $HOME/logs/setup_vllm.log 2>&1
+uv venv --python 3.12.3 $VLLM_VENV_NAME > $HOME/logs/setup_vllm.log 2>&1
 source $VLLM_VENV_NAME/bin/activate
 
 # Install vLLM with automatic PyTorch backend selection
