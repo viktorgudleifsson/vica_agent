@@ -22,6 +22,7 @@ if !command -v uv >/dev/null 2>&1; then
     exit 1
 fi 
 
+echo "Setting up venv!"
 # Downloading venv
 uv venv --python 3.12 $VLLM_VENV_NAME > $HOME/logs/setup_vllm.log 2>&1
 source $VLLM_VENV_NAME/bin/activate
@@ -56,7 +57,7 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
 
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
     https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/$RUN_SCRIPT_NAME.sh -o $HOME/$RUN_SCRIPT_NAME.sh
-chmod +x $RUN_SCRIPT_NAME.sh
+chmod +x $HOME/$RUN_SCRIPT_NAME.sh
 
 printf "\n--------------------------------------------
 vllm setup completed successfully!"

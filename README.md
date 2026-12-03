@@ -9,6 +9,13 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
 chmod +x setup_dgx_spark_vllm.sh
 ```
 
+*setup_generic_vllm:* 
+```
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/script/setup_generic_vllm.sh -o $HOME/setup_generic_vllm.sh
+chmod +x setup_generic_vllm.sh
+```
+
 The benchmark we are running is SWE-bench Lite, containing the following repositories:
 
 *Repository (number of appearances in Lite)*
