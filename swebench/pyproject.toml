@@ -1,0 +1,9 @@
+[project]
+name = "swebench-lite"
+version = "0.1.0"
+requires-python = "==3.12.3"
+dependencies = [
+    "datasets==5.2.0",
+    "mini-swe-agent==2.4.6",
+    "swebench>==5.0.2",
+]

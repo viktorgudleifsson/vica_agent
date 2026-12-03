@@ -1,0 +1,49 @@
+#!/bin/bash
+# Catches if some command fails to run
+set -Eeuo pipefail
+trap 'echo "ERROR: Script failed at line $LINENO (exit code $?)"' ERR
+
+# uv is not installed!
+if !command -v uv >/dev/null 2>&1; then
+    echo "uv is not installed"
+    echo "To install uv run: 'curl -LsSf https://astral.sh/uv/0.13.12/install.sh | sh'"
+    exit 1
+fi
+
+CURRENT_PATH=$(pwd)
+
+mkdir -p config
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/swebench/config/swebench.env -o config/swebench.env
+
+printf "\nPROJECT_PATH=$CURRENT_PATH\n" >> config/swebench.env
+source ./config/swebench.env
+
+mkdir -p $PROJECT_PATH/$SWEBENCH_FOLDER/results $PROJECT_PATH/$SWEBENCH_FOLDER/prompt
+mv config $PROJECT_PATH/$SWEBENCH_FOLDER/config
+cd $PROJECT_PATH/$SWEBENCH_FOLDER
+
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/uv.lock -o $HOME/$VLLM_FOLDER/uv.lock
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/pyproject.toml -o $HOME/$VLLM_FOLDER/pyproject.toml
+
+
+echo "Fetching venv using uv sync!"
+uv sync --frozen > ./setup.log 2>&1
+
+source .venv/bin/activate
+
+echo "Fetching files!"
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/swebench/prompt/swebench.yaml -o $PROMPT_FOLDER/swebench.yaml
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/swebench/prompt/swebench_hermes_custom.yaml -o $PROMPT_FOLDER/swebench_hermes_custom.yaml
+curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/swebench/script/run_swebench.sh -o $HOME/run_swebench.sh
+
+chmod +x $HOME/run_swebench.sh
+
+printf "\n--------------------------------------------
+Setup of SWE-bench Lite complete at $PROJECT_PATH/$SWEBENCH_FOLDER!"
+printf "Environment created: $SWEBENCH_FOLDER/$SWEBENCH_VENV_NAME"

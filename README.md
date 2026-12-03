@@ -1,5 +1,7 @@
 # vica_agent
-This is a test repository for developing an harness and agent to be used with vLLM.
+There are two main projects!
+- vllm project that runs the model inference on a DGX Spark.
+- swebench that is for running the benchmark and evaluation.
 
 uv version used is `0.13.12`!
 To download `uv 0.13.12` use the following command: `curl -LsSf https://astral.sh/uv/0.13.12/install.sh | sh`
