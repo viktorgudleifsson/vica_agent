@@ -26,9 +26,9 @@ cd $PROJECT_PATH/$SWEBENCH_FOLDER
 
 echo "Fetching pyproject.toml and uv.lock!"
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/uv.lock -o $PROJECT_PATH/$SWEBENCH_FOLDER/uv.lock >> ./setup.log 2>&1
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/swebench/uv.lock -o $PROJECT_PATH/$SWEBENCH_FOLDER/uv.lock >> ./setup.log 2>&1
 curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/vllm/pyproject.toml -o $PROJECT_PATH/$SWEBENCH_FOLDER/pyproject.toml >> ./setup.log 2>&1
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/swebench/pyproject.toml -o $PROJECT_PATH/$SWEBENCH_FOLDER/pyproject.toml >> ./setup.log 2>&1
 
 
 echo "Fetching venv using uv sync!"
@@ -48,4 +48,4 @@ chmod +x $HOME/run_swebench.sh
 
 printf "\n--------------------------------------------
 Setup of SWE-bench Lite complete at $PROJECT_PATH/$SWEBENCH_FOLDER!"
-printf "Environment created: $SWEBENCH_FOLDER/$SWEBENCH_VENV_NAME"
+printf "Environment created: $PROJECT_PATH/$SWEBENCH_FOLDER/$SWEBENCH_VENV_NAME\n\n"
