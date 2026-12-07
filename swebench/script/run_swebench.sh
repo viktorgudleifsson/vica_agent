@@ -4,9 +4,14 @@ export MSWEA_COST_TRACKING=ignore_errors
 set -Eeuo pipefail
 trap 'echo "ERROR: Script failed at line $LINENO (exit code $?)"' ERR
 
-source $HOME/.config/mini-swe-agent/.env
-source $SWEBENCH_PATH/config/swebench.env
-source $SWEBENCH_PATH/$SWEBENCH_VENV_NAME/bin/activate
+
+SWEBENCH_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+source "$SWEBENCH_PATH/config/swebench.env"
+source "$SWEBENCH_PATH/$SWEBENCH_VENV_NAME/bin/activate"
+
+cd "$SWEBENCH_PATH"
+
 
 WORKERS=1
 SLICE=0:
