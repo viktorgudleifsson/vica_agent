@@ -4,9 +4,9 @@ build-backend = "setuptools.build_meta"
 
 
 [project]
-name = "mini-swe-agent"
+name = "vica-agent"
 dynamic = ["version"]
-description = "Mini SWE Agent - A simple AI software engineering agent"
+description = "ViCa Agent - A simple software repair agent based on mini-swe-agent"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE.md"}
@@ -49,10 +49,10 @@ dependencies = [
 
 [project.optional-dependencies]
 full = [
-    "mini-swe-agent[dev]",
+    "vica-agent[dev]",
     "swe-rex>=1.4.0",
-    "mini-swe-agent[modal]",
-    "mini-swe-agent[contree]",
+    "vica-agent[modal]",
+    "vica-agent[contree]",
 ]
 
 modal = [
@@ -87,10 +87,8 @@ Repository = "https://github.com/SWE-agent/mini-swe-agent"
 "Bug Tracker" = "https://github.com/SWE-agent/mini-swe-agent/issues"
 
 [project.scripts]
-mini = "minisweagent.run.mini:app"
-mini-swe-agent = "minisweagent.run.mini:app"
-mini-extra = "minisweagent.run.utilities.mini_extra:main"
-mini-e= "minisweagent.run.utilities.mini_extra:main"
+vica-agent = "minisweagent.run.mini:app"
+vica-extra = "minisweagent.run.utilities.mini_extra:main"
 
 [tool.setuptools]
 include-package-data = true

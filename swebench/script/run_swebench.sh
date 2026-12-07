@@ -107,7 +107,7 @@ With these settings:
 --output $OUTPUT_DIR
 \n"
 
-mini-extra swebench \
+"$SWEBENCH_PATH/$SWEBENCH_VENV_NAME/bin/vica-extra" swebench \
     --subset $SUBSET \
     --split $SPLIT \
     --config $PROMPT_CONFIG \
