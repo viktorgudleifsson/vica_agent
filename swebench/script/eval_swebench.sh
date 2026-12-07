@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source $HOME/.config/mini-swe-agent/.env
+SWEBENCH_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$SWEBENCH_PATH/config/swebench.env"
 
 EVAL_FILE=$SWEBENCH_PATH/results/latest_output/preds.json
 OUTPUT_DIR=$SWEBENCH_PATH/evaluations/
@@ -36,21 +37,22 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         -h|--help)
-            prinf $HELP_MSG
+            printf '%s\n' "$HELP_MSG"
             exit 0
             ;;
         *)
             echo "Unknown argument: $1"
-            printf $HELP_MSG
+            printf '%s\n' "$HELP_MSG"
             exit 1
             ;;
     esac
 done
 
-source $SWEBENCH_PATH/.venv/bin/activate
 
-swebench eval lite \
-    -p $EVAL_FILE \
-    --split $SPLIT \
-    --report-dir $OUTPUT_DIR \
-    --run-id $NAME
+mkdir -p "$OUTPUT_DIR"
+
+"$SWEBENCH_PATH/$SWEBENCH_VENV_NAME/bin/swebench" eval princeton-nlp/SWE-bench_Lite \
+    -p "$EVAL_FILE" \
+    --split "$SPLIT" \
+    --report-dir "$OUTPUT_DIR" \
+    --run-id "$NAME"
