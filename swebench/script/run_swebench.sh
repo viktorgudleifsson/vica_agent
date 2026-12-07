@@ -22,15 +22,15 @@ PROMPT=swebench
 
 
 HELP_MSG="
-Usage: $0 
+Usage:
+$0
     --size SIZE (Size of the model)
     --subset SUBSET (Which subset of SWE-bench [default: lite])
     --split SPLIT (dev: for development set, test: for full set [default:dev])
     --slice SLICE (Slice the dataset)
     --workers WORKERS (Amount of workers)
     --prompt PROMPT (What prompt configuration to use)
-    \n
-    "
+    \n"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in

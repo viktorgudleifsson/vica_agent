@@ -236,5 +236,7 @@ model:
     instructions using the same tool call format.
   model_name: "anthropic/claude-sonnet-4-5-20250929"
   model_kwargs:
+    api_base: "http://localhost:8000/v1"
+    tool_choice: "auto"
     drop_params: true
     parallel_tool_calls: true
