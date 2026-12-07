@@ -1591,7 +1591,6 @@ requires-dist = [
     { name = "modal", marker = "extra == 'modal'" },
     { name = "openai", specifier = "!=1.100.0,!=1.100.1" },
     { name = "platformdirs" },
-    { name = "portkey-ai", marker = "extra == 'dev'" },
     { name = "pre-commit", marker = "extra == 'dev'" },
     { name = "prompt-toolkit" },
     { name = "pydantic", specifier = ">=2.0" },
