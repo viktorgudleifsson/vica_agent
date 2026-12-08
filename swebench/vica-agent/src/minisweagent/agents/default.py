@@ -64,6 +64,8 @@ class DefaultAgent:
         ViCa MCP logger.
         Can be retrieved globally with same settings by using "logging.getLogger("vica.mcp")" after the next block.
         Disable logger by uncommeting '.disabled' statement below.
+
+        TODO: Remove ViCa logger code if no longer needed.
         """
         logger = logging.getLogger("vica.mcp")
         logger.setLevel(logging.INFO)
@@ -75,9 +77,6 @@ class DefaultAgent:
         ))
         logger.addHandler(handler)
         logger.propagate = False
-
-        logger.info(f"\nMCP client initialized. Available MCP tools: {self.mcp_tools}.")
-        logger.info(f"\nOpenAI-formatted tools: {self.tools}.")
         ###
 
     def get_template_vars(self, **kwargs) -> dict:
@@ -177,7 +176,9 @@ class DefaultAgent:
                 }
             )
         self.n_calls += 1
-        message = self.model.query(self.messages)
+        # ViCa edit
+        # Added 'tools' to kwargs
+        message = self.model.query(self.messages, tools=self.tools)
         self.cost += message.get("extra", {}).get("cost", 0.0)
         self.add_messages(message)
         return message
