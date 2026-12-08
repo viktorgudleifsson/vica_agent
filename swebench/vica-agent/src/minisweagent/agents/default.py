@@ -18,7 +18,7 @@ from minisweagent.utils.serialize import recursive_merge
 import asyncio
 
 from minisweagent.mcp.mcp_server import create_mcp_server
-from minisweagent.mcp.mcp_client import create_mcp_client, discover_tools
+from minisweagent.mcp.mcp_client import create_mcp_client, discover_tools, mcp_tools_to_openai
 
 
 class AgentConfig(BaseModel):
@@ -54,10 +54,11 @@ class DefaultAgent:
         self.n_consecutive_format_errors = 0
         self._start_time = time.time()
 
-        ### ViCa MCP
+        ### ViCa MCP ###
         self.mcp_server = create_mcp_server()
         self.mcp_client = create_mcp_client(self.mcp_server)
         self.mcp_tools = asyncio.run(discover_tools(self.mcp_client))
+        self.tools = mcp_tools_to_openai(self.mcp_tools)
 
         """
         ViCa MCP logger.
@@ -75,7 +76,8 @@ class DefaultAgent:
         logger.addHandler(handler)
         logger.propagate = False
 
-        logger.info(f"\nMCP client initialized. Available tools: {self.mcp_tools}.")
+        logger.info(f"\nMCP client initialized. Available MCP tools: {self.mcp_tools}.")
+        logger.info(f"\nOpenAI-formatted tools: {self.tools}.")
         ###
 
     def get_template_vars(self, **kwargs) -> dict:
