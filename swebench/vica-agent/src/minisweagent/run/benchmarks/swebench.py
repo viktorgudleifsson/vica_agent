@@ -85,6 +85,7 @@ def get_sb_environment(config: dict, instance: dict) -> Environment:
     elif env_config["environment_class"] in ["singularity", "contree"]:
         env_config["image"] = "docker://" + image_name
 
+    # Docker container initialized here
     env = get_environment(env_config)
     if startup_command := config.get("run", {}).get("env_startup_command"):
         startup_command = Template(startup_command, undefined=StrictUndefined).render(**instance)

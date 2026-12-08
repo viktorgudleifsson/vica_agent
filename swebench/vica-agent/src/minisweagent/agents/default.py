@@ -15,6 +15,11 @@ from minisweagent import Environment, Model, __version__
 from minisweagent.exceptions import FormatError, InterruptAgentFlow, LimitsExceeded, TimeExceeded
 from minisweagent.utils.serialize import recursive_merge
 
+import asyncio
+
+from minisweagent.mcp.mcp_server import create_mcp_server
+from minisweagent.mcp.mcp_client import create_mcp_client, discover_tools
+
 
 class AgentConfig(BaseModel):
     """Check the config files in minisweagent/config for example settings."""
@@ -48,6 +53,30 @@ class DefaultAgent:
         self.n_calls = 0
         self.n_consecutive_format_errors = 0
         self._start_time = time.time()
+
+        ### ViCa MCP
+        self.mcp_server = create_mcp_server()
+        self.mcp_client = create_mcp_client(self.mcp_server)
+        self.mcp_tools = asyncio.run(discover_tools(self.mcp_client))
+
+        """
+        ViCa MCP logger.
+        Can be retrieved globally with same settings by using "logging.getLogger("vica.mcp")" after the next block.
+        Disable logger by uncommeting '.disabled' statement below.
+        """
+        logger = logging.getLogger("vica.mcp")
+        logger.setLevel(logging.INFO)
+        # logging.getLogger("vica.mcp").disabled = True
+
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter(
+            "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+        ))
+        logger.addHandler(handler)
+        logger.propagate = False
+
+        logger.info(f"\nMCP client initialized. Available tools: {self.mcp_tools}.")
+        ###
 
     def get_template_vars(self, **kwargs) -> dict:
         return recursive_merge(
