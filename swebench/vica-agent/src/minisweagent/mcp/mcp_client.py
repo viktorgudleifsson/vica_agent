@@ -51,3 +51,24 @@ def mcp_tools_to_openai(tools: list) -> list[dict]:
         }
         for tool in tools
     ]
+
+
+async def execute_mcp_actions(client: Client, actions: list[dict]) -> list[dict]:
+    """Execute MCP tool calls and return their results as agent observations."""
+    outputs = []
+
+    async with client:
+        for action in actions:
+            result = await client.call_tool(
+                action["name"],
+                action["arguments"],
+                raise_on_error=False,
+            )
+
+            outputs.append({
+                "output": str(result.data) if not result.is_error else str(result.content),
+                "returncode": 1 if result.is_error else 0,
+                "exception_info": str(result.content) if result.is_error else "",
+            })
+
+    return outputs

@@ -18,7 +18,7 @@ from minisweagent.utils.serialize import recursive_merge
 import asyncio
 
 from minisweagent.mcp.mcp_server import create_mcp_server
-from minisweagent.mcp.mcp_client import create_mcp_client, discover_tools, mcp_tools_to_openai
+from minisweagent.mcp.mcp_client import create_mcp_client, discover_tools, mcp_tools_to_openai, execute_mcp_actions
 
 
 class AgentConfig(BaseModel):
@@ -55,7 +55,7 @@ class DefaultAgent:
         self._start_time = time.time()
 
         ### ViCa MCP ###
-        self.mcp_server = create_mcp_server()
+        self.mcp_server = create_mcp_server(self.env)
         self.mcp_client = create_mcp_client(self.mcp_server)
         self.mcp_tools = asyncio.run(discover_tools(self.mcp_client))
         self.tools = mcp_tools_to_openai(self.mcp_tools)
@@ -183,10 +183,21 @@ class DefaultAgent:
         self.add_messages(message)
         return message
 
+    # ViCa edit
+    # Change to call Docker env via MCP client and server
     def execute_actions(self, message: dict) -> list[dict]:
         """Execute actions in message, add observation messages, return them."""
-        outputs = [self.env.execute(action) for action in message.get("extra", {}).get("actions", [])]
-        return self.add_messages(*self.model.format_observation_messages(message, outputs, self.get_template_vars()))
+        actions = message.get("extra", {}).get("actions", [])
+
+        outputs = asyncio.run(
+            execute_mcp_actions(self.mcp_client, actions)
+        )
+
+        return self.add_messages(
+            *self.model.format_observation_messages(
+                message, outputs, self.get_template_vars()
+            )
+        )
 
     def serialize(self, *extra_dicts) -> dict:
         """Serialize agent state to a json-compatible nested dictionary for saving."""

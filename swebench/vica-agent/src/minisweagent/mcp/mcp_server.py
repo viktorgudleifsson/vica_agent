@@ -1,5 +1,9 @@
+import shlex
+
 from fastmcp import FastMCP
 from fastmcp.tools import tool
+from minisweagent import Environment
+
 
 """
 FastMCP reference:
@@ -7,38 +11,47 @@ https://gofastmcp.com/
 https://gofastmcp.com/docs/getting-started/quickstart
 """
 
-# Note: Docstrings, as well as types and descriptions of args will be included in JSON tool description.
-
-@tool
-def test_tool(test_arg: str) -> str:
-    """
-    Test MCP communication.
-    
-    Args:
-        test_arg: The text to echo back.
-
-    Returns:
-        A confirmation message containing the provided text.
-    """
-    return f"MCP test tool received arg {test_arg}."
-
-@tool
-def test_tool2(test_arg2: str) -> str:
-    """
-    Test MCP communication 2.
-    
-    Args:
-        test_arg2: The text to echo back for the second test.
-
-    Returns:
-        A confirmation message containing the provided text 2.
+"""
+Notes: 
+    - Docstrings, as well as types and descriptions of args will be included in JSON tool description.
+    - `shlex.quote` is used to escape strings so that the environment's shell interprets them as single, literal
+    arguments. This prevents arguments in model output from being interpreted as additional commands.
+    - The ViCaTools class primarily serves as a way to make the SWE-bench task instance Docker env visible to the
+    MCP tools without interfering with the MCP tool schema (i.e., ensures that 'env' is not visible as a tool arg).
+"""
 
 
-    """
-    return f"MCP test tool 2 received arg {test_arg2}."
+class ViCaTools:
+    def __init__(self, env: Environment):
+        self.env = env
+
+    @tool
+    def test_tool(self, test_arg: str) -> str:
+        """
+        Test MCP communication and environment execution of 'echo' command.
+
+        Args:
+            test_arg: The text to echo within the environment.
+
+        Returns:
+            A confirmation message containing the provided text and the output from the environment.
+        """
+        echo_result = self.env.execute({
+            "command": f"echo {shlex.quote(test_arg)}"
+        })
+
+        ls_result = self.env.execute({
+            "command": f"ls -- ."
+        })
+
+        return (
+            f"MCP Test tool: MCP test tool received arg {test_arg}.\n"
+            f"MCP Test tool: Environment echo output: {echo_result['output']}\n"
+            f"MCP Test tool: Environment ls output: {ls_result['output']}"
+        )
 
 
-def create_mcp_server() -> FastMCP:
+def create_mcp_server(env: Environment) -> FastMCP:
     """
     Create an MCP server with a set of specified tools.
 
@@ -47,8 +60,8 @@ def create_mcp_server() -> FastMCP:
     """
     mcp = FastMCP("ViCa MCP Server")
 
-    mcp.add_tool(test_tool)
-    mcp.add_tool(test_tool2)
+    tools = ViCaTools(env)
+    mcp.add_tool(tools.test_tool)
     # Add more tools
-    
+
     return mcp
