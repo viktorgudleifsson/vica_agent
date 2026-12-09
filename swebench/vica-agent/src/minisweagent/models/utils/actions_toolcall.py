@@ -26,9 +26,12 @@ BASH_TOOL = {
     },
 }
 
-
+# ViCa edit
+# Add arg 'mcp_tool_names' to allow for checking against the list of registered tools.
+# Adjust conditions for raising FormatError to align with MCP tool calls.
+# Adjust structure of returned 'actions' to MCP tool calls.
 def parse_toolcall_actions(
-    tool_calls: list, *, format_error_template: str, template_kwargs: dict | None = None
+    tool_calls: list, *, mcp_tool_names: set[str], format_error_template: str, template_kwargs: dict | None = None
 ) -> list[dict]:
     """Parse tool calls from the response. Raises FormatError if unknown tool or invalid args.
 
@@ -58,10 +61,10 @@ def parse_toolcall_actions(
             args = json.loads(tool_call.function.arguments)
         except Exception as e:
             error_msg = f"Error parsing tool call arguments: {e}."
-        if tool_call.function.name != "bash":
+        if tool_call.function.name not in mcp_tool_names:
             error_msg += f"Unknown tool '{tool_call.function.name}'."
-        if not isinstance(args, dict) or "command" not in args:
-            error_msg += "Missing 'command' argument in bash tool call."
+        if not isinstance(args, dict):
+            error_msg += "Tool arguments must be a JSON object."
         if error_msg:
             raise FormatError(
                 {
@@ -72,7 +75,12 @@ def parse_toolcall_actions(
                     "extra": {"interrupt_type": "FormatError"},
                 }
             )
-        actions.append({"command": args["command"], "tool_call_id": tool_call.id})
+        actions.append({
+            "name": tool_call.function.name,
+            "arguments": args,
+            "tool_call_id": tool_call.id            
+            
+        })
     return actions
 
 

@@ -80,6 +80,8 @@ class LitellmModel:
         prepared = _reorder_anthropic_thinking_blocks(prepared)
         return set_cache_control(prepared, mode=self.config.set_cache_control)
 
+    # ViCa edit
+    # Pass MCP tool names to action parser
     def query(self, messages: list[dict[str, str]], **kwargs) -> dict:
         for attempt in retry(logger=logger, abort_exceptions=self.abort_exceptions):
             with attempt:
@@ -88,7 +90,8 @@ class LitellmModel:
         GLOBAL_MODEL_STATS.add(cost_output["cost"])
         # Note: all model.query() implementations must persist the response and cost on FormatError.
         try:
-            actions = self._parse_actions(response)
+            mcp_tool_names = {tool["function"]["name"] for tool in kwargs["tools"]}
+            actions = self._parse_actions(response, mcp_tool_names)
         except FormatError as e:
             e.messages[0]["extra"].update(cost_output)
             try:
@@ -127,11 +130,14 @@ class LitellmModel:
                 raise RuntimeError(msg) from e
         return {"cost": cost}
 
-    def _parse_actions(self, response) -> list[dict]:
+    # ViCa edit
+    # Pass MCP tool names as arg
+    def _parse_actions(self, response, mcp_tool_names) -> list[dict]:
         """Parse tool calls from the response. Raises FormatError if unknown tool."""
         tool_calls = response.choices[0].message.tool_calls or []
         return parse_toolcall_actions(
             tool_calls,
+            mcp_tool_names=mcp_tool_names,
             format_error_template=self.config.format_error_template,
             template_kwargs={"finish_reason": response.choices[0].finish_reason},
         )
