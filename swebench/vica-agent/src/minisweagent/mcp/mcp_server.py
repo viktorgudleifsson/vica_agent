@@ -3,7 +3,7 @@ import shlex
 from fastmcp import FastMCP
 from fastmcp.tools import tool
 from minisweagent import Environment
-
+from pathlib import Path
 
 """
 FastMCP reference:
@@ -24,7 +24,17 @@ Notes:
 class ViCaTools:
     def __init__(self, env: Environment):
         self.env = env
-
+        self.root = "./testbed"
+    
+    #Used to get path and make sure path is within testbed
+    def get_path(self, path: str):
+        target = self.root+path
+        
+        if not target.is_relative_to(self.root):
+            raise ValueError
+        else:
+            return target
+    
     @tool
     def test_tool(self, test_arg: str) -> str:
         """
@@ -61,9 +71,13 @@ class ViCaTools:
         Returns:
             What the current directory contains.
         """
+        try:
+            target = self.get_path(path)
+        except:
+            return f"That path is outside your repository! Please select a viable path"
         
         ls_result = self.env.execute({
-            "command": f"ls -- {path}"
+            "command": f"ls -- {target}"
         })
         
         return f"ls output: {ls_result['output']}"
@@ -83,7 +97,12 @@ class ViCaTools:
         Returns:
             The results of the search
         """
-        grep_command = f"grep -Rn {search_term} {path}"
+        try:
+            target = self.get_path(path)
+        except:
+            return f"That path is outside your repository! Please select a viable path"
+        
+        grep_command = f"grep -Rn {search_term} {target}"
         
         if file_types:
             for file_type in file_types:
