@@ -4,10 +4,17 @@ agent:
     You must invoke the available tools using structured tool calls.
 
   instance_template: |
-    Do the following as separate actions over two turns:
-    Call test_tool with test_arg set to "Hello from ViCa".
-    After seeing output from calling test_tool, submit your work without using path arguments.
-  
+    For each response:
+
+    1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish.
+    2. Call one of the provided tools.
+
+    Call each of your provided tools over several turns. Note that each tool
+    is called relative to the /testbed directory. Do not call any tool more than
+    once.
+    When a tool requires arguments, choose the simplest option.
+    Use the submit tool last, after having tried each of the other tools.
+
   step_limit: 3
   cost_limit: 3.
   max_consecutive_format_errors: 3
