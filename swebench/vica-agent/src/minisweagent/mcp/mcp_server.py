@@ -49,7 +49,45 @@ class ViCaTools:
             f"MCP Test tool: Environment echo output: {echo_result['output']}\n"
             f"MCP Test tool: Environment ls output: {ls_result['output']}"
         )
-
+        
+    @tool
+    def look(self, path: str) -> str:
+        """
+        Checks current directory using 'ls'
+        
+        Args:
+            path: which path to check current directory for
+        
+        Returns:
+            What the current directory contains.
+        """
+        
+        
+        
+        ls_result = self.env.execute({
+            "command": f"ls -- {path}"
+        })
+        
+        return f"ls output: {ls_result['output']}"
+    
+    @tool
+    def search_files(self, path: str, search_term: str) -> str:
+        """
+        Searches a directory or file for a certain search term.
+        
+        Args:
+            path: what directory to look in or file to search
+            search_term: A string or regex to search for
+    
+        Returns:
+            The results of the search
+        """
+        
+        grep_result = self.env.execute({
+            "command": f"grep -Rn {search_term} {path}"
+        })
+        
+        return f"ls output: {grep_result['output']}"
 
 def create_mcp_server(env: Environment) -> FastMCP:
     """
@@ -62,6 +100,8 @@ def create_mcp_server(env: Environment) -> FastMCP:
 
     tools = ViCaTools(env)
     mcp.add_tool(tools.test_tool)
+    mcp.add_tool(tools.look)
+    mcp.add_tool(tools.search_files)
     # Add more tools
 
     return mcp
