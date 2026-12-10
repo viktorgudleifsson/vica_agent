@@ -28,7 +28,7 @@ class ViCaTools:
     
     #Used to get path and make sure path is within testbed
     def get_path(self, path: str):
-        target = self.root+path
+        target = self.root / path
         
         if not target.is_relative_to(self.root):
             raise ValueError
