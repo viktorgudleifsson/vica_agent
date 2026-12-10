@@ -34,7 +34,7 @@ class ViCaTools:
             target = f"{self.root}/{path}"
         
         if not Path(target).resolve().is_relative_to(Path(self.root).resolve()):
-            raise ValueError("Path is outside allowed directory")
+            raise ValueError
         else:
             return target
     
@@ -76,9 +76,9 @@ class ViCaTools:
         """
         try:
             target = self.get_path(path)
-        except ValueError as e:
-            raise e
-            
+        except:
+            return f"That path is outside your repository! Please select a viable path"
+        
         ls_result = self.env.execute({
             "command": f"ls -- {target}"
         })
@@ -102,8 +102,8 @@ class ViCaTools:
         """
         try:
             target = self.get_path(path)
-        except ValueError as e:
-            raise e
+        except:
+            return f"That path is outside your repository! Please select a viable path"
         
         grep_command = f"grep -Rn {search_term}  {target}"
         
