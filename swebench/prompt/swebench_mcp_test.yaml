@@ -4,7 +4,9 @@ agent:
     You must invoke the available tools using structured tool calls.
 
   instance_template: |
+    Do the following as separate actions over two turns:
     Call test_tool with test_arg set to "Hello from ViCa".
+    After seeing output from calling test_tool, submit your work without using path arguments.
   
   step_limit: 3
   cost_limit: 3.

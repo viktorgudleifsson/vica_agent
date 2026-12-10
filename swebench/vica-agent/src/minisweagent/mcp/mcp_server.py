@@ -50,6 +50,34 @@ class ViCaTools:
             f"MCP Test tool: Environment ls output: {ls_result['output']}"
         )
 
+    @tool
+    def submit_patch(self, paths: list[str]) -> str:
+        """
+        Submit the current repository changes as the final patch.
+        The repair agent calls this tool when it is completed with the repair attempt.
+
+        <CRITICAL>
+        Submission terminates the task. The agent CAN NOT continue reading, editing,
+        or testing after submission.
+        </CRITICAL>
+
+        Args:
+            paths: Paths to modified files to include in the patch, relative to the repository
+            root (/testbed).
+
+        Returns:
+            The Git diff containing the submitted changes, only for internal submission handling.
+            No result is returned to the agent.
+        """
+        result = self.env.execute(
+            {"command": "git diff -- " + " ".join(shlex.quote(path) for path in paths)})
+
+        if result['returncode'] != 0:
+            raise RuntimeError(
+                f"Error when submitting patch: {result['output']}")
+
+        return result['output']
+
 
 def create_mcp_server(env: Environment) -> FastMCP:
     """
@@ -62,6 +90,7 @@ def create_mcp_server(env: Environment) -> FastMCP:
 
     tools = ViCaTools(env)
     mcp.add_tool(tools.test_tool)
+    mcp.add_tool(tools.submit_patch)
     # Add more tools
 
     return mcp

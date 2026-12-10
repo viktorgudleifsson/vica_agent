@@ -12,7 +12,7 @@ from jinja2 import StrictUndefined, Template
 from pydantic import BaseModel
 
 from minisweagent import Environment, Model, __version__
-from minisweagent.exceptions import FormatError, InterruptAgentFlow, LimitsExceeded, TimeExceeded
+from minisweagent.exceptions import FormatError, InterruptAgentFlow, LimitsExceeded, Submitted, TimeExceeded
 from minisweagent.utils.serialize import recursive_merge
 
 import asyncio
@@ -184,7 +184,8 @@ class DefaultAgent:
         return message
 
     # ViCa edit
-    # Change to call Docker env via MCP client and server
+    # Change to call Docker env via MCP client and server.
+    # Add submission detection and raising 'Submitted'.
     def execute_actions(self, message: dict) -> list[dict]:
         """Execute actions in message, add observation messages, return them."""
         actions = message.get("extra", {}).get("actions", [])
@@ -192,6 +193,23 @@ class DefaultAgent:
         outputs = asyncio.run(
             execute_mcp_actions(self.mcp_client, actions)
         )
+
+        # Handle raising 'Submitted' exception (moved from 'environments/docker.py') when receiving an
+        # output from 'submit_patch' tool.
+        for action, output in zip(actions, outputs):
+            if action["name"] == "submit_patch" and output["returncode"] == 0:
+                submission = output["output"]
+
+                print(f"\n####\nSUBMITTING\n####")
+
+                raise Submitted({
+                    "role": "exit",
+                    "content": submission,
+                    "extra": {
+                        "exit_status": "Submitted",
+                        "submission": submission,
+                    },
+                })
 
         return self.add_messages(
             *self.model.format_observation_messages(
