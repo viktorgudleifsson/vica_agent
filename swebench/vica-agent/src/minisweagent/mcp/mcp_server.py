@@ -24,13 +24,16 @@ Notes:
 class ViCaTools:
     def __init__(self, env: Environment):
         self.env = env
-        self.root = "./testbed"
+        self.root = "."
     
     #Used to get path and make sure path is within testbed
     def get_path(self, path: str):
-        target = self.root / path
+        if path[0]==".":
+            target=path
+        else:
+            target = f"{self.root}/{path}"
         
-        if not target.is_relative_to(self.root):
+        if not Path(target).resolve().is_relative_to(Path(self.root).resolve()):
             raise ValueError
         else:
             return target
@@ -61,7 +64,7 @@ class ViCaTools:
         )
         
     @tool
-    def look(self, path: str) -> str:
+    def look(self, path: str=".") -> str:
         """
         Checks current directory using 'ls'
         
@@ -100,9 +103,9 @@ class ViCaTools:
         try:
             target = self.get_path(path)
         except:
-            return f"That path is outside your repository! Please select a viable path"
+            raise ValueError("Path is outside the allowed repository folder")
         
-        grep_command = f"grep -Rn {search_term} {target}"
+        grep_command = f"grep -Rn {search_term}  {target}"
         
         if file_types:
             for file_type in file_types:
@@ -112,7 +115,7 @@ class ViCaTools:
             "command": grep_command
         })
         
-        return f"ls output: {grep_result['output']}"
+        return f"grep output: {grep_result['output']}"
 
     # @tool
     # def write_file(self, file_path: str, text: str) -> str:
