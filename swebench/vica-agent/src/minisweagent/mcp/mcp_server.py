@@ -62,8 +62,6 @@ class ViCaTools:
             What the current directory contains.
         """
         
-        
-        
         ls_result = self.env.execute({
             "command": f"ls -- {path}"
         })
@@ -71,7 +69,10 @@ class ViCaTools:
         return f"ls output: {ls_result['output']}"
     
     @tool
-    def search_files(self, path: str, search_term: str) -> str:
+    def search_files(self, 
+                     path: str, 
+                     search_term: str,
+                     file_types: list[str] = []) -> str:
         """
         Searches a directory or file for a certain search term.
         
@@ -82,12 +83,21 @@ class ViCaTools:
         Returns:
             The results of the search
         """
+        grep_command = f"grep -Rn {search_term} {path}"
+        
+        if file_types:
+            for file_type in file_types:
+                grep_command += f" --include={file_type}"
         
         grep_result = self.env.execute({
-            "command": f"grep -Rn {search_term} {path}"
+            "command": grep_command
         })
         
         return f"ls output: {grep_result['output']}"
+
+    # @tool
+    # def write_file(self, file_path: str, text: str) -> str:
+        
 
 def create_mcp_server(env: Environment) -> FastMCP:
     """
