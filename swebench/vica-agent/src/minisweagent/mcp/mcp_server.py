@@ -26,18 +26,6 @@ class ViCaTools:
         self.env = env
         self.root = "."
     
-    #Used to get path and make sure path is within testbed
-    def get_path(self, path: str):
-        if path[0]==".":
-            target=path
-        else:
-            target = f"{self.root}/{path}"
-        
-        if not Path(target).resolve().is_relative_to(Path(self.root).resolve()):
-            raise ValueError
-        else:
-            return target
-    
     @tool
     def test_tool(self, test_arg: str) -> str:
         """
@@ -74,13 +62,9 @@ class ViCaTools:
         Returns:
             What the current directory contains.
         """
-        try:
-            target = self.get_path(path)
-        except:
-            return f"That path is outside your repository! Please select a viable path"
-        
+     
         ls_result = self.env.execute({
-            "command": f"ls -- {target}"
+            "command": f"ls -- {path}"
         })
         
         return f"ls output: {ls_result['output']}"
@@ -100,12 +84,8 @@ class ViCaTools:
         Returns:
             The results of the search
         """
-        try:
-            target = self.get_path(path)
-        except:
-            return f"That path is outside your repository! Please select a viable path"
         
-        grep_command = f"grep -Rn {search_term}  {target}"
+        grep_command = f"grep -Rn {search_term}  {path}"
         
         if file_types:
             for file_type in file_types:
