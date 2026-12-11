@@ -216,7 +216,7 @@ class ViCaTools:
 
         Args:
             path: Path to the file to read.
-            start_line: The first line to read.
+            start_line: The first line to read (1-based).
             end_line: The last line to read. If unspecified, will read from
                 start line to end of file.
         """
@@ -353,9 +353,71 @@ class ViCaTools:
         path: str,
         start_line: int,
         end_line: int,
-        content: str = ""
+        new_text: str
     ) -> str:
-        pass
+        """Replace lines in a file.
+
+        Replacement content can be single-line or multi-line.
+
+        Args:
+            path: Path to the file to edit.
+            start_line: First line to replace (1-based).
+            end_line: The last line to replace (inclusive).
+            new_text: Non-empty literal replacement text.
+
+        Returns:
+            Result of the line replacement operation.
+        """
+        if start_line < 1:
+            raise ToolError("Line numbering starts at 1.")
+
+        if end_line < start_line:
+            raise ToolError("End line must not be less than start line.")
+
+        # Ensure that 'end_line' is within bound for the file.
+        # Note: If 'end_line' exceeds the number of lines in the file, the sed
+        # operation will remove all lines starting with 'start_line', but not
+        # insert any replacement text.
+        line_count_result = self.env.execute({
+            "command": f"sed -n '$=' -- {quote(path)}"
+        })
+        if line_count_result["returncode"] != 0:
+            raise RuntimeError(
+                f"Error when counting lines: {line_count_result['output']}"
+            )
+        line_count = int(line_count_result["output"].strip() or "0")
+        if end_line > line_count:
+            raise ToolError(
+                f"End line exceeds file length ({line_count} lines)."
+            )
+
+        if not new_text:
+            raise ToolError("Replacement text must not be empty.")
+
+        # Build line pattern for 'sed' command
+        if start_line == end_line:
+            line_pattern = f"{start_line}c"
+        else:
+            line_pattern = f"{start_line},{end_line}c"
+
+        # Escape special characters in replacement text
+        for char in ['\\', '\n']:
+            new_text = new_text.replace(char, '\\' + char)
+
+        replace_arg = f"{line_pattern}\\\n{new_text}"
+        result = self.env.execute({
+            "command": f"sed -i {quote(replace_arg)} -- {quote(path)}"
+        })
+
+        if result['returncode'] != 0:
+            raise RuntimeError(
+                f"Error when replacing lines: {result['output']}"
+            )
+
+        return (f"Replacement command completed for {path}, "
+                f"lines {start_line}-{end_line}.")
+
+    # TODO: Align "line" tool argument descriptions
 
     @tool
     def insert_lines(self) -> str:
