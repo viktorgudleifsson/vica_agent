@@ -12,6 +12,7 @@ agent:
     Call each of your provided tools over several turns. Note that each tool
     is called relative to the /testbed directory. Do not call any tool more than
     once.
+    All tool paths are relative to the repository root, '/testbed'.
     When a tool requires arguments, choose the simplest option.
     Use the submit tool last, after having tried each of the other tools.
 
