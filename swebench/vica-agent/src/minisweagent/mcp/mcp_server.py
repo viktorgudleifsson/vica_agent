@@ -1,6 +1,7 @@
 
 from fastmcp import FastMCP
 from fastmcp.tools import tool
+from fastmcp.exceptions import ToolError
 from minisweagent import Environment
 
 from shlex import quote
@@ -103,7 +104,7 @@ class ViCaTools:
         Returns:
             Search results.
         """
-        # Escape any special characters to prevent them from being interpreted.
+        # Escape special characters in search pattern
         for char in ['\\', '*', '?', '[']:
             search_pattern = pattern.replace(char, '\\' + char)
 
@@ -171,13 +172,13 @@ class ViCaTools:
         if line_numbers:
             command += "n"
         if lines_before < 0:
-            raise ValueError(
-                f"Expected non-negative argument for 'lines_before', was {lines_before}.")
+            raise ToolError(
+                f"Argument 'lines_before' can not be negative.")
         elif lines_before > 0:
             command += f" -B {lines_before}"
         if lines_after < 0:
-            raise ValueError(
-                f"Expected non-negative argument for 'lines_after', was {lines_after}.")
+            raise ToolError(
+                f"Argument 'lines_after' can not be negative.")
         elif lines_after > 0:
             command += f" -A {lines_after}"
 
@@ -220,11 +221,10 @@ class ViCaTools:
                 start line to end of file.
         """
         if start_line < 1:
-            return ("<error>Incorrect argument when reading file. "
-                    "Line numbering starts at 1.</error>")
+            raise ToolError("Line numbering starts at 1.")
+
         if end_line is not None and end_line < start_line:
-            return ("<error>Incorrect argument when reading file. "
-                    "End line must not be less than start line.</error>")
+            raise ToolError("End line must not be less than start line.")
 
         if start_line == end_line:
             line_pattern = f"{start_line}p"
@@ -252,7 +252,7 @@ class ViCaTools:
         return result['output']
 
     @tool
-    def create_file(self, path: str, content: str = ""):
+    def create_file(self, path: str, content: str = "") -> str:
         """Create a file with the specified path.
 
         Fails if the file already exists or its parent directory does not exist.
@@ -300,9 +300,70 @@ class ViCaTools:
         return f"Successfully removed file: {path}"
 
     @tool
-    def replace_text(self) -> str:
+    def replace_text(
+        self,
+        path: str,
+        line_number: int,
+        old_text: str,
+        new_text: str
+    ) -> str:
+        """Replace the first occurrence of matching text on a single line.
+
+        Leaves the file unchanged if no match is found on the specified line.
+
+        Args:
+            path: Path to the file to edit.
+            line_number: Line number at which to replace text (1-based).
+            old_text: Literal text to replace.
+            new_text: Replacement text.
+
+        Returns:
+            Result of the text replacement operation.
+        """
+        if line_number < 1:
+            raise ToolError("Line number must be positive.")
+        if not old_text:
+            raise ToolError("Text to replace must not be empty.")
+        if "\n" in old_text or "\n" in new_text:
+            raise ToolError("Multiline replacement is not supported.")
+
+        # Escape special characters in old text (search pattern)
+        for char in ['\\', '.', '^', '$', '*', '[', '/']:
+            old_text = old_text.replace(char, '\\' + char)
+
+        # Escape special characters in replacement text
+        for char in ['\\', '&', '/']:
+            new_text = new_text.replace(char, '\\' + char)
+
+        replace_arg = f"{line_number}s/{old_text}/{new_text}/"
+        result = self.env.execute({
+            "command": f"sed -i {quote(replace_arg)} -- {quote(path)}"
+        })
+
+        if result['returncode'] != 0:
+            raise RuntimeError(
+                f"Error when replacing text: {result['output']}"
+            )
+
+        return f"Replacement command completed for {path}, line {line_number}."
+
+    @tool
+    def replace_lines(
+        self,
+        path: str,
+        start_line: int,
+        end_line: int,
+        content: str = ""
+    ) -> str:
         pass
 
+    @tool
+    def insert_lines(self) -> str:
+        pass
+
+    @tool
+    def remove_lines(self) -> str:
+        pass
 
     # TODO:
     # DONE find_files    (find)
@@ -362,6 +423,8 @@ def create_mcp_server(env: Environment) -> FastMCP:
     mcp.add_tool(tools.search_text)
     mcp.add_tool(tools.read_file)
     mcp.add_tool(tools.create_file)
+    mcp.add_tool(tools.remove_file)
+    mcp.add_tool(tools.replace_text)
     mcp.add_tool(tools.submit_patch)
     # Add more tools
 
