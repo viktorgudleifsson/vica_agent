@@ -24,6 +24,11 @@ Notes:
     - The double dashes, `--`, explicitly marks the end of command-line options
       (flags), and everything that follows will be interpreted as positional
       arguments (e.g., `pattern` and `path` for the `grep` command).
+    - Several of the bash commands in this file require characters in their
+      arguments to be escaped to avoid uninted behavior due to special
+      characters. Which characters need to be escaped depends on the bash
+      command.
+
 """
 # TODO: Move overflow limits config (or remove this comment if not necessary)
 MAX_OUTPUT_CHARS = 2000
@@ -173,12 +178,12 @@ class ViCaTools:
             command += "n"
         if lines_before < 0:
             raise ToolError(
-                f"Argument 'lines_before' can not be negative.")
+                f"Argument 'lines_before' must not be negative.")
         elif lines_before > 0:
             command += f" -B {lines_before}"
         if lines_after < 0:
             raise ToolError(
-                f"Argument 'lines_after' can not be negative.")
+                f"Argument 'lines_after' must not be negative.")
         elif lines_after > 0:
             command += f" -A {lines_after}"
 
@@ -355,13 +360,13 @@ class ViCaTools:
         end_line: int,
         new_text: str
     ) -> str:
-        """Replace lines in a file.
+        """Replace lines of text in a file.
 
         Replacement content can be single-line or multi-line.
 
         Args:
             path: Path to the file to edit.
-            start_line: First line to replace (1-based).
+            start_line: The first line to replace (1-based).
             end_line: The last line to replace (inclusive).
             new_text: Non-empty literal replacement text.
 
@@ -420,12 +425,122 @@ class ViCaTools:
     # TODO: Align "line" tool argument descriptions
 
     @tool
-    def insert_lines(self) -> str:
-        pass
+    def insert_lines(
+        self,
+        path: str,
+        line_number: int,
+        new_text: str
+    ) -> str:
+        """Insert lines of text in a file.
+
+        Specifying the line number immediately after the final line appends the
+        text to the file.
+        Inserted text can be single-line or multi-line.
+
+        Args:
+            path: Path to the file to edit.
+            line_number: Line number before which to insert text (1-based).
+            new_text: The literal text to insert.
+
+        Returns:
+            Result of the line insertion operation.
+        """
+        if line_number < 1:
+            raise ToolError("Line numbering starts at 1.")
+
+        # Count the number of lines in target file before insertion.
+        # The 'sed -i' operation fails silently if insertion line exceeds the
+        # number of lines in the file.
+        line_count_result = self.env.execute({
+            "command": f"sed -n '$=' -- {quote(path)}"
+        })
+        if line_count_result["returncode"] != 0:
+            raise RuntimeError(
+                f"Error when counting lines: {line_count_result['output']}"
+            )
+
+        line_count = int(line_count_result["output"].strip() or "0")
+
+        if line_number > line_count + 1:
+            raise ToolError(
+                f"Invalid insertion line (max {line_count+1})."
+            )
+        if not new_text:
+            raise ToolError("Insertion text must not be empty.")
+
+        if line_count:
+            # Handle appending vs. inserting
+            if line_number == line_count + 1:
+                line_pattern = f"{line_count}a"
+            else:
+                line_pattern = f"{line_number}i"
+
+            # Escape special characters in insertion text
+            for char in ['\\', '\n']:
+                new_text = new_text.replace(char, '\\' + char)
+            insert_arg = f"{line_pattern}\\\n{new_text}"
+
+            result = self.env.execute({
+                "command": f"sed -i {quote(insert_arg)} -- {quote(path)}"
+            })
+        # If file is empty (line_count == 0), simply overwrite it.
+        # The 'sed -i' command does not insert lines in empty files.
+        else:
+            result = self.env.execute({
+                "command": f"printf '%s' {quote(new_text)} > {quote(path)}"
+            })
+
+        if result['returncode'] != 0:
+            raise RuntimeError(
+                f"Error when inserting text: {result['output']}"
+            )
+
+        return f"Insertion command completed for {path}, line {line_number}."
 
     @tool
-    def remove_lines(self) -> str:
-        pass
+    def remove_lines(
+        self,
+        path: str,
+        start_line: int,
+        end_line: int
+    ) -> str:
+        """Remove lines of text from a file.
+
+        Args:
+            path: Path to the file to edit.
+            start_line: The first line to remove (1-based).
+            end_line: The last line to remove (inclusive).
+
+        Returns:
+            Result of the removal operation.
+        """
+
+        if start_line < 1:
+            raise ToolError("Line numbering starts at 1.")
+
+        if end_line is not None and end_line < start_line:
+            raise ToolError("End line must not be less than start line.")
+
+
+        # Count the number of lines in target file before insertion.
+        # The 'sed -i' operation fails silently if insertion line exceeds the
+        # number of lines in the file.
+        line_count_result = self.env.execute({
+            "command": f"sed -n '$=' -- {quote(path)}"
+        })
+        if line_count_result["returncode"] != 0:
+            raise RuntimeError(
+                f"Error when counting lines: {line_count_result['output']}"
+            )
+
+        line_count = int(line_count_result["output"].strip() or "0")
+
+        if end_line > line_count:
+            raise ToolError(
+                f"Invalid insertion line (max {line_count+1})."
+            )
+
+        return ""
 
     # TODO:
     # DONE find_files    (find)
@@ -487,6 +602,8 @@ def create_mcp_server(env: Environment) -> FastMCP:
     mcp.add_tool(tools.create_file)
     mcp.add_tool(tools.remove_file)
     mcp.add_tool(tools.replace_text)
+    mcp.add_tool(tools.replace_lines)
+    mcp.add_tool(tools.insert_lines)
     mcp.add_tool(tools.submit_patch)
     # Add more tools
 
