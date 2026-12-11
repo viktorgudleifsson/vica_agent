@@ -261,7 +261,7 @@ class ViCaTools:
             path: Path to the new file. Must end with a filename.
             content: Content of the new file. Defaults to empty file.
 
-        Retruns:
+        Returns:
             Confirmation of successful file creation.
         """
         # Note: 'set -C' prevents overwrite. Using this, as we want file editing
@@ -278,17 +278,37 @@ class ViCaTools:
         return f"Successfully created file: {path}"
 
     @tool
+    def remove_file(self, path: str) -> str:
+        """Remove file at the specified path.
+
+        Args:
+            path: Path to file to remove.
+
+        Returns:
+            Confirmation of successful file removal.
+
+        """
+        result = self.env.execute({
+            "command": f"rm -- {quote(path)}"
+        })
+
+        if result['returncode'] != 0:
+            raise RuntimeError(
+                f"Error when removing file: {result['output']}"
+            )
+
+        return f"Successfully removed file: {path}"
+
+    @tool
     def replace_text(self) -> str:
         pass
 
-    # @tool
-    # def write_file(self, file_path: str, text: str) -> str:
 
     # TODO:
     # DONE find_files    (find)
     # DONE read_file     (cat, sed -n, head, tail)
-    # create_file   (touch, echo >, cat >)
-    # delete_file   (rm)
+    # DONE create_file   (touch, echo >, cat >)
+    # DONE delete_file   (rm)
     # replace_text  (sed -i, awk)
     # run_tests     (pytest, else repo dependent)
 
