@@ -252,8 +252,30 @@ class ViCaTools:
         return result['output']
 
     @tool
-    def create_file(self) -> str:
-        pass
+    def create_file(self, path: str, content: str = ""):
+        """Create a file with the specified path.
+
+        Fails if the file already exists or its parent directory does not exist.
+
+        Args:
+            path: Path to the new file. Must end with a filename.
+            content: Content of the new file. Defaults to empty file.
+
+        Retruns:
+            Confirmation of successful file creation.
+        """
+        # Note: 'set -C' prevents overwrite. Using this, as we want file editing
+        # to be done with the editing tool.
+        result = self.env.execute({
+            "command": f"set -C; printf '%s' {quote(content)} > {quote(path)}"
+        })
+
+        if result['returncode'] != 0:
+            raise RuntimeError(
+                f"Error when creating file: {result['output']}"
+            )
+
+        return f"Successfully created file: {path}"
 
     @tool
     def replace_text(self) -> str:
@@ -264,13 +286,14 @@ class ViCaTools:
 
     # TODO:
     # DONE find_files    (find)
-    # read_file     (cat, sed -n, head, tail)
+    # DONE read_file     (cat, sed -n, head, tail)
     # create_file   (touch, echo >, cat >)
+    # delete_file   (rm)
     # replace_text  (sed -i, awk)
     # run_tests     (pytest, else repo dependent)
-    # copy_file     (cp)
-    # move_file     (mv)
-    # delete_file   (rm)
+
+    # (copy_file)     (cp)
+    # (move_file)     (mv)
     # (create_dir)  (mkdir)
     # (view_diff)   (git diff)
 
@@ -317,6 +340,8 @@ def create_mcp_server(env: Environment) -> FastMCP:
     mcp.add_tool(tools.list_directory)
     mcp.add_tool(tools.find_files)
     mcp.add_tool(tools.search_text)
+    mcp.add_tool(tools.read_file)
+    mcp.add_tool(tools.create_file)
     mcp.add_tool(tools.submit_patch)
     # Add more tools
 
