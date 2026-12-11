@@ -492,10 +492,10 @@ class ViCaTools:
 
         if result['returncode'] != 0:
             raise RuntimeError(
-                f"Error when inserting text: {result['output']}"
+                f"Error when inserting lines: {result['output']}"
             )
 
-        return f"Insertion command completed for {path}, line {line_number}."
+        return f"Line insertion command completed for {path}, line {line_number}."
 
     @tool
     def remove_lines(
@@ -518,12 +518,11 @@ class ViCaTools:
         if start_line < 1:
             raise ToolError("Line numbering starts at 1.")
 
-        if end_line is not None and end_line < start_line:
+        if end_line < start_line:
             raise ToolError("End line must not be less than start line.")
 
-
-        # Count the number of lines in target file before insertion.
-        # The 'sed -i' operation fails silently if insertion line exceeds the
+        # Count the number of lines in target file before removal.
+        # The 'sed -i' operation fails silently if removal line exceeds the
         # number of lines in the file.
         line_count_result = self.env.execute({
             "command": f"sed -n '$=' -- {quote(path)}"
@@ -534,13 +533,24 @@ class ViCaTools:
             )
 
         line_count = int(line_count_result["output"].strip() or "0")
-
         if end_line > line_count:
             raise ToolError(
-                f"Invalid insertion line (max {line_count+1})."
+                f"Invalid insertion line (max {line_count})."
             )
 
-        return ""
+        delete_arg = f"{start_line},{end_line}d"
+
+        result = self.env.execute({
+            "command": f"sed -i {quote(delete_arg)} -- {quote(path)}"
+        })
+
+        if result['returncode'] != 0:
+            raise RuntimeError(
+                f"Error when removing lines: {result['output']}"
+            )
+
+        return (f"Line removal command completed for {path}, "
+                f"lines {start_line}-{end_line}.")
 
     # TODO:
     # DONE find_files    (find)
@@ -604,6 +614,7 @@ def create_mcp_server(env: Environment) -> FastMCP:
     mcp.add_tool(tools.replace_text)
     mcp.add_tool(tools.replace_lines)
     mcp.add_tool(tools.insert_lines)
+    mcp.add_tool(tools.remove_lines)
     mcp.add_tool(tools.submit_patch)
     # Add more tools
 
