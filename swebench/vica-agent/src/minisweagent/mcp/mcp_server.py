@@ -1,9 +1,9 @@
-import shlex
 
 from fastmcp import FastMCP
 from fastmcp.tools import tool
 from minisweagent import Environment
 
+from shlex import quote
 
 """
 FastMCP reference: https://gofastmcp.com/
@@ -11,10 +11,10 @@ https://gofastmcp.com/docs/getting-started/quickstart
 """
 
 """
-Notes: 
+Notes:
     - Docstrings, as well as types and descriptions of args will be included in
       JSON tool description.
-    - `shlex.quote` is used to escape strings so that the environment's shell
+    - `quote` is used to escape strings so that the environment's shell
       interprets them as single, literal arguments. This prevents arguments in
       model output from being interpreted as additional commands. - The
       ViCaTools class primarily serves as a way to make the SWE-bench task
@@ -22,8 +22,14 @@ Notes:
       MCP tool schema (i.e., ensures that 'env' is not visible as a tool arg).
     - The double dashes, `--`, explicitly marks the end of command-line options
       (flags), and everything that follows will be interpreted as positional
-      arguments (e.g., `pattern` and `path` for the `grep` command). 
+      arguments (e.g., `pattern` and `path` for the `grep` command).
 """
+# TODO: Move overflow limits config (or remove this comment if not necessary)
+MAX_GREP_OUTPUT_CHARS = 2000
+GREP_OVERFLOW_WARNING = (
+    f"<warning>Search results truncated. Showing the first "
+    f"{MAX_GREP_OUTPUT_CHARS} characters. Refine your search.</warning>"
+)
 
 
 class ViCaTools:
@@ -42,7 +48,7 @@ class ViCaTools:
             from the environment.
         """
         echo_result = self.env.execute({
-            "command": f"echo {shlex.quote(test_arg)}"
+            "command": f"echo {quote(test_arg)}"
         })
 
         ls_result = self.env.execute({
@@ -60,20 +66,61 @@ class ViCaTools:
         """List directory contents, including hidden files and file metadata.
 
         Args:
-            path: Path to directory to list contents of, relative to the
-            repository root (/testbed).
+            path: Path to directory to list contents of.
 
         Returns:
             Contents of target directory.
         """
-
         result = self.env.execute({
-            "command": f"ls -la -- {shlex.quote(path)}"
+            "command": f"ls -la -- {quote(path)}"
         })
 
         if result['returncode'] != 0:
             raise RuntimeError(
                 f"Error when listing directory: {result['output']}")
+
+        return result['output']
+
+    @tool
+    def find_files(self,
+                   pattern: str,
+                   path: str = ".",
+                   exact_match: bool = False,
+                   include_directories: bool = False
+                   ) -> str:
+        """Recursively search for filenames matching a pattern.
+
+        Args:
+            pattern: The pattern to match.
+            path: Path to directory to search recursively from.
+            exact_match: Only return results that match the pattern exactly.
+            include_directories: Also include directories matching the pattern.
+
+        Returns:
+            Search results.
+        """
+        # Escape any special characters to prevent them from being interpreted.
+        for char in ['\\', '*', '?', '[']:
+            search_pattern = pattern.replace(char, '\\' + char)
+
+        # Optionally (default) add wildcard asterisks before and after pattern.
+        if not exact_match:
+            search_pattern = f'*{search_pattern}*'
+
+        command = f'find {quote(path)} -name {quote(search_pattern)}'
+
+        # Optionally (default) limit search to files only.
+        if not include_directories:
+            command += " -type f"
+
+        result = self.env.execute(command)
+
+        if result['returncode'] != 0:
+            raise RuntimeError(
+                f"Error when searching for files: {result['output']}"
+            )
+        if not result['output'].strip():
+            return "No matches found."
 
         return result['output']
 
@@ -90,11 +137,14 @@ class ViCaTools:
                     ) -> str:
         """Search a directory or file for text matching a pattern.
 
+        Returns entire lines containing matches by default.
+        Long results will be truncated.
+
         Args:
             pattern: The pattern to match.
             path: Path to directory or file to search.
             recursive: Recursively search subdirectories. If False, path must
-            refer to a file.
+                refer to a file.
             regex: Use regex matching instead of literal matching.
             filenames_only: Return only the names of files containing matches.
             line_numbers: Include line numbers for matches.
@@ -104,7 +154,6 @@ class ViCaTools:
         Returns:
             Search results formatted according to the provided arguments.
         """
-
         command = "grep -"
         # Build grep arguments, booleans first
         if recursive:
@@ -129,26 +178,32 @@ class ViCaTools:
             command += f" -A {lines_after}"
 
         result = self.env.execute({
-            "command": f"{command} -- {shlex.quote(pattern)} {shlex.quote(path)}"
+            "command": f"{command} -- {quote(pattern)} {quote(path)}"
         })
 
-        if result["returncode"] == 1:
-            return "No matches found."
-
-        if result["returncode"] != 0:
+        if result['returncode'] != 0:
             raise RuntimeError(
                 f"Error when searching for text: {result['output']}"
             )
+        if result['returncode'] == 1:
+            return "No matches found."
 
-        return result["output"]
+        # Truncate long search results and prepend the warning message.
+        if len(result['output']) > MAX_GREP_OUTPUT_CHARS:
+            result['output'] = (
+                f"{GREP_OVERFLOW_WARNING}\n"
+                f"{result['output'][:MAX_GREP_OUTPUT_CHARS]}"
+            )
+
+        return result['output']
 
     # @tool
     # def write_file(self, file_path: str, text: str) -> str:
 
     # TODO:
-    # find_files    (find)
+    # DONE find_files    (find)
     # read_file     (cat, sed -n, head, tail)
-    # create_file   (touch, echo >, cat >)    
+    # create_file   (touch, echo >, cat >)
     # replace_text  (sed -i, awk)
     # run_tests     (pytest, else repo dependent)
     # copy_file     (cp)
@@ -160,26 +215,25 @@ class ViCaTools:
     # Limit maximum output or somehow truncate/prune. Agent grep'd for "TODO"
     # when testing, resulting in 13k characters found.
 
-
     @tool
     def submit_patch(self, paths: list[str]) -> str:
         """Submit the current repository changes as the final patch.
-        The repair agent calls this tool when it is completed with the repair
+
+        The repair agent calls this tool when it has completed the repair
         attempt.
 
-        <CRITICAL> Submission terminates the task. The agent CAN NOT continue
-        reading, editing, or testing after submission. </CRITICAL>
+        <CRITICAL>Submission terminates the task. The agent CANNOT continue
+        reading, editing, or testing after submission.</CRITICAL>
 
         Args:
-            paths: Paths to modified files to include in the patch, relative to
-            the repository root (/testbed).
+            paths: Paths to modified files to include in the patch.
 
         Returns:
-            The Git diff containing the submitted changes, only for internal
-            submission handling. No result is returned to the agent.
+            The Git diff containing the submitted changes. Used internally
+            for submission handling and not exposed to the agent.
         """
         result = self.env.execute(
-            {"command": "git diff -- " + " ".join(shlex.quote(path) for path in paths)})
+            {"command": "git diff -- " + " ".join(quote(path) for path in paths)})
 
         if result['returncode'] != 0:
             raise RuntimeError(
@@ -199,6 +253,7 @@ def create_mcp_server(env: Environment) -> FastMCP:
     tools = ViCaTools(env)
     mcp.add_tool(tools.test_tool)
     mcp.add_tool(tools.list_directory)
+    mcp.add_tool(tools.find_files)
     mcp.add_tool(tools.search_text)
     mcp.add_tool(tools.submit_patch)
     # Add more tools
