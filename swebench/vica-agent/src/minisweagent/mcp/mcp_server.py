@@ -25,10 +25,14 @@ Notes:
       arguments (e.g., `pattern` and `path` for the `grep` command).
 """
 # TODO: Move overflow limits config (or remove this comment if not necessary)
-MAX_GREP_OUTPUT_CHARS = 2000
-GREP_OVERFLOW_WARNING = (
+MAX_OUTPUT_CHARS = 2000
+SEARCH_OVERFLOW_WARNING = (
     f"<warning>Search results truncated. Showing the first "
-    f"{MAX_GREP_OUTPUT_CHARS} characters. Refine your search.</warning>"
+    f"{MAX_OUTPUT_CHARS} characters. Refine your search.</warning>"
+)
+READ_OVERFLOW_WARNING = (
+    f"<warning>File read output truncated. Showing the first "
+    f"{MAX_OUTPUT_CHARS} characters. Specify a smaller line range.</warning>"
 )
 
 
@@ -181,21 +185,79 @@ class ViCaTools:
             "command": f"{command} -- {quote(pattern)} {quote(path)}"
         })
 
+        if result['returncode'] == 1:
+            return "No matches found."
         if result['returncode'] != 0:
             raise RuntimeError(
                 f"Error when searching for text: {result['output']}"
             )
-        if result['returncode'] == 1:
-            return "No matches found."
 
-        # Truncate long search results and prepend the warning message.
-        if len(result['output']) > MAX_GREP_OUTPUT_CHARS:
+        # Truncate long search results and prepend a warning message.
+        if len(result['output']) > MAX_OUTPUT_CHARS:
             result['output'] = (
-                f"{GREP_OVERFLOW_WARNING}\n"
-                f"{result['output'][:MAX_GREP_OUTPUT_CHARS]}"
+                f"{SEARCH_OVERFLOW_WARNING}\n"
+                f"{result['output'][:MAX_OUTPUT_CHARS]}"
             )
 
         return result['output']
+
+    @tool
+    def read_file(
+        self,
+        path: str,
+        start_line: int = 1,
+        end_line: int | None = None
+    ) -> str:
+        """Read lines from a file.
+
+        Start and end lines can be specified to refine read.
+        Long outputs will be truncated.
+
+        Args:
+            path: Path to the file to read.
+            start_line: The first line to read.
+            end_line: The last line to read. If unspecified, will read from
+                start line to end of file.
+        """
+        if start_line < 1:
+            return ("<error>Incorrect argument when reading file. "
+                    "Line numbering starts at 1.</error>")
+        if end_line is not None and end_line < start_line:
+            return ("<error>Incorrect argument when reading file. "
+                    "End line must not be less than start line.</error>")
+
+        if start_line == end_line:
+            line_pattern = f"{start_line}p"
+        elif end_line is None:
+            line_pattern = f"{start_line},$p"
+        else:
+            line_pattern = f"{start_line},{end_line}p"
+
+        result = self.env.execute({
+            "command": f"sed -n '{line_pattern}' -- {quote(path)}"
+        })
+
+        if result['returncode'] != 0:
+            raise RuntimeError(
+                f"Error when reading file: {result['output']}"
+            )
+
+        # Truncate long read outputs and prepend a warning message.
+        if len(result['output']) > MAX_OUTPUT_CHARS:
+            result['output'] = (
+                f"{READ_OVERFLOW_WARNING}\n"
+                f"{result['output'][:MAX_OUTPUT_CHARS]}"
+            )
+
+        return result['output']
+
+    @tool
+    def create_file(self) -> str:
+        pass
+
+    @tool
+    def replace_text(self) -> str:
+        pass
 
     # @tool
     # def write_file(self, file_path: str, text: str) -> str:
