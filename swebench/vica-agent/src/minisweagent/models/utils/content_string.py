@@ -66,6 +66,9 @@ def get_content_string(message: dict) -> str:
         for tc in tool_calls:
             func = tc.get("function", {}) if isinstance(tc, dict) else getattr(tc, "function", None)
             if func:
+                # ViCa Added append for func_name so that tool call is visable in inspector
+                func_name = func.get("name", "{}") if isinstance(func, dict) else getattr(func, "name", "{}")
+                texts.append(_format_tool_call(func_name))
                 args = func.get("arguments", "{}") if isinstance(func, dict) else getattr(func, "arguments", "{}")
                 texts.append(_format_tool_call(args))
 
