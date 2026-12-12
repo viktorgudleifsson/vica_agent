@@ -149,9 +149,10 @@ class ViCaTools:
         Returns:
             Search results.
         """
+        search_pattern = pattern
         # Escape special characters in search pattern
         for char in ['\\', '*', '?', '[']:
-            search_pattern = pattern.replace(char, '\\' + char)
+            search_pattern = search_pattern.replace(char, '\\' + char)
 
         # Optionally (default) add wildcard asterisks before and after pattern.
         if not exact_match:
