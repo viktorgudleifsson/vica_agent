@@ -145,6 +145,11 @@ def process_instance(
 
     try:
         env = get_sb_environment(config, instance)
+        # ViCa edit
+        # Add 'repo' attribute for use in MCP server.
+        # Add 'instance_id' attribute for use in MCP server (may be redundant).
+        env.repo = instance['repo']
+        env.instance_id = instance['instance_id']
         agent = ProgressTrackingAgent(
             model,
             env,

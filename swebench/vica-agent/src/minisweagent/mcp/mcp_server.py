@@ -30,6 +30,44 @@ Notes:
       command.
 
 """
+# Repo-specific test command source:
+# https://github.com/SWE-bench/SWE-bench/blob/v4.1.0/swebench/harness/constants/python.py
+# The COMMAND/KEY dict structure follows the structure in the linked file.
+# TODO: Move to config or constants file.
+REPO_TEST_COMMAND_KEYS = {
+    # dev set
+    "marshmallow-code/marshmallow": "TEST_PYTEST",
+    "pvlib/pvlib-python": "TEST_PYTEST",
+    "pydicom/pydicom": "TEST_PYTEST",
+    "pylint-dev/astroid": "TEST_PYTEST",
+    "pyvista/pyvista": "TEST_PYTEST",
+    "sqlfluff/sqlfluff": "TEST_PYTEST",
+    # test set
+    "astropy/astropy": "TEST_PYTEST",
+    "django/django": "TEST_DJANGO",
+    "matplotlib/matplotlib": "TEST_PYTEST",
+    "mwaskom/seaborn": "TEST_SEABORN",
+    "pallets/flask": "TEST_PYTEST",
+    "psf/requests": "TEST_PYTEST",
+    "pydata/xarray": "TEST_PYTEST",
+    "pylint-dev/pylint": "TEST_PYTEST",
+    "pytest-dev/pytest": "TEST_PYTEST",
+    "scikit-learn/scikit-learn": "TEST_PYTEST",
+    "sphinx-doc/sphinx": "TEST_SPHINX",
+    "sympy/sympy": "TEST_SYMPY"
+}
+TEST_COMMAND_VALUES = {
+    "TEST_PYTEST": "pytest -rA",
+    "TEST_DJANGO": "./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel 1",
+    "TEST_SEABORN": "pytest --no-header -rA",
+    "TEST_SPHINX": "tox --current-env -epy39 -v --",
+    "TEST_SYMPY": (
+        "PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' "
+        "bin/test -C --verbose"
+    )
+}
+
+
 # TODO: Move overflow limits config (or remove this comment if not necessary)
 MAX_OUTPUT_CHARS = 2000
 SEARCH_OVERFLOW_WARNING = (
@@ -45,6 +83,8 @@ READ_OVERFLOW_WARNING = (
 class ViCaTools:
     def __init__(self, env: Environment):
         self.env = env
+        test_command_key = REPO_TEST_COMMAND_KEYS[env.repo]
+        self.test_command = TEST_COMMAND_VALUES[test_command_key]
 
     @tool
     def test_tool(self, test_arg: str) -> str:
@@ -386,11 +426,11 @@ class ViCaTools:
         line_count_result = self.env.execute({
             "command": f"sed -n '$=' -- {quote(path)}"
         })
-        if line_count_result["returncode"] != 0:
+        if line_count_result['returncode'] != 0:
             raise RuntimeError(
                 f"Error when counting lines: {line_count_result['output']}"
             )
-        line_count = int(line_count_result["output"].strip() or "0")
+        line_count = int(line_count_result['output'].strip() or "0")
         if end_line > line_count:
             raise ToolError(
                 f"End line exceeds file length ({line_count} lines)."
@@ -454,12 +494,12 @@ class ViCaTools:
         line_count_result = self.env.execute({
             "command": f"sed -n '$=' -- {quote(path)}"
         })
-        if line_count_result["returncode"] != 0:
+        if line_count_result['returncode'] != 0:
             raise RuntimeError(
                 f"Error when counting lines: {line_count_result['output']}"
             )
 
-        line_count = int(line_count_result["output"].strip() or "0")
+        line_count = int(line_count_result['output'].strip() or "0")
 
         if line_number > line_count + 1:
             raise ToolError(
@@ -527,12 +567,12 @@ class ViCaTools:
         line_count_result = self.env.execute({
             "command": f"sed -n '$=' -- {quote(path)}"
         })
-        if line_count_result["returncode"] != 0:
+        if line_count_result['returncode'] != 0:
             raise RuntimeError(
                 f"Error when counting lines: {line_count_result['output']}"
             )
 
-        line_count = int(line_count_result["output"].strip() or "0")
+        line_count = int(line_count_result['output'].strip() or "0")
         if end_line > line_count:
             raise ToolError(
                 f"Invalid insertion line (max {line_count})."
@@ -552,12 +592,34 @@ class ViCaTools:
         return (f"Line removal command completed for {path}, "
                 f"lines {start_line}-{end_line}.")
 
+    @tool
+    def run_tests(self) -> str:
+        """Run  the repository's unit tests.
+
+        Use the results to identify defects and regressions in the repair.
+        Passing all tests does not guarantee a correct repair.
+
+        Returns:
+            Results of test execution.
+        """
+        result = self.env.execute({
+            "command": self.test_command
+        })
+
+        # if result['returncode'] != 0:
+        #     raise RuntimeError(
+        #         f"Error when running tests: {result['output']}"
+        #     )
+
+        return result['output']
+
     # TODO:
     # DONE find_files    (find)
     # DONE read_file     (cat, sed -n, head, tail)
     # DONE create_file   (touch, echo >, cat >)
     # DONE delete_file   (rm)
-    # replace_text  (sed -i, awk)
+    # DONE replace_text  (sed -i, awk)
+    # check_diff    (git diff)
     # run_tests     (pytest, else repo dependent)
 
     # (copy_file)     (cp)
@@ -615,6 +677,7 @@ def create_mcp_server(env: Environment) -> FastMCP:
     mcp.add_tool(tools.replace_lines)
     mcp.add_tool(tools.insert_lines)
     mcp.add_tool(tools.remove_lines)
+    mcp.add_tool(tools.run_tests)
     mcp.add_tool(tools.submit_patch)
     # Add more tools
 
