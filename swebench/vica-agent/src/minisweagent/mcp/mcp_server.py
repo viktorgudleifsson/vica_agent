@@ -138,10 +138,10 @@ class ViCaTools:
                    exact_match: bool = False,
                    include_directories: bool = False
                    ) -> str:
-        """Recursively search for filenames matching a pattern.
+        """Recursively search for filenames containing literal text.
 
         Args:
-            pattern: The pattern to match.
+            pattern: Literal text to match. Wildcards are not supported.
             path: Path to directory to search recursively from.
             exact_match: Only return results that match the pattern exactly.
             include_directories: Also include directories matching the pattern.
