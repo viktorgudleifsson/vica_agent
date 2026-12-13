@@ -88,4 +88,4 @@ model:
   model_kwargs:
     api_base: "http://localhost:8000/v1"
     api_key: "EMPTY"
-    tool_choice: "required"
+    tool_choice: "auto"
