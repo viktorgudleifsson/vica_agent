@@ -93,14 +93,14 @@ agent:
       <tool_call>
       {"name": "bash", "arguments": {"command": "ls -la"}}
       </tool_call>
-      
+
     - Directory or environment variable changes are not persistent. Every action is executed in a new subshell.
     - However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files
 
     Example of a CORRECT response:
     <example_response>
     I need to understand the Builder-related code. Let me find relevant files and check the project structure.
-    
+
     <tool_call>
     {"name": "bash", "arguments": {"command": "pwd"}}
     </tool_call>
@@ -160,7 +160,7 @@ agent:
 
 environment:
   cwd: "/testbed"
-  timeout: 60
+  timeout: 120
   interpreter: ["bash", "-c"]
   env:
     PAGER: cat
