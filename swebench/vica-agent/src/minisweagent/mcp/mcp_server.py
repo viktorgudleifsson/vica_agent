@@ -57,7 +57,7 @@ REPO_TEST_COMMAND_KEYS = {
     "sympy/sympy": "TEST_SYMPY"
 }
 TEST_COMMAND_VALUES = {
-    "TEST_PYTEST": "pytest -rA",
+    "TEST_PYTEST": "pytest -q --tb=short -rf --disable-warnings",
     "TEST_DJANGO": "./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel 1",
     "TEST_SEABORN": "pytest --no-header -rA",
     "TEST_SPHINX": "tox --current-env -epy39 -v --",
@@ -140,8 +140,13 @@ class ViCaTools:
                    ) -> str:
         """Recursively search for filenames containing literal text.
 
+        Examples:
+            pattern=".py" finds Python files.
+            pattern="test_" finds filenames containing "test_".
+            Do not use "*.py" or "test_*".
+
         Args:
-            pattern: Literal text to match. Wildcards are not supported.
+            pattern: Literal substring to match, without wildcards.
             path: Path to directory to search recursively from.
             exact_match: Only return results that match the pattern exactly.
             include_directories: Also include directories matching the pattern.
