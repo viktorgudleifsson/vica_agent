@@ -169,7 +169,7 @@ class ViCaTools:
         if not include_directories:
             command += " -type f"
 
-        result = self.env.execute(command)
+        result = self.env.execute({"command": command})
 
         if result['returncode'] != 0:
             raise RuntimeError(
