@@ -13,7 +13,8 @@ agent:
     General procedure:
 
     Call the 'run_tests' tool if it has not yet been called.
-    Call the 'submit_patch' tool on THE TURN AFTER calling the 'run_tests' tool.
+    Call the 'submit_patch' tool on THE TURN AFTER calling the 'run_tests' tool,
+    even if not all tests passed.
 
   step_limit: 3
   cost_limit: 3.
