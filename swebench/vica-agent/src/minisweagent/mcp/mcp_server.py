@@ -136,31 +136,33 @@ class ViCaTools:
                    pattern: str,
                    path: str = ".",
                    exact_match: bool = False,
+                   literal_match: bool = False,
                    include_directories: bool = False
                    ) -> str:
-        """Recursively search for filenames containing literal text.
-
-        Examples:
-            pattern=".py" finds Python files.
-            pattern="test_" finds filenames containing "test_".
-            Do not use "*.py" or "test_*".
+        """Recursively search for filenames matching a pattern.
 
         Args:
-            pattern: Literal substring to match, without wildcards.
+            pattern: Filename search pattern. Supports wildcards by default.
             path: Path to directory to search recursively from.
-            exact_match: Only return results that match the pattern exactly.
+            exact_match: Match the entire filename instead of a substring.
+            literal_match: Disable wildcard interpretation in the pattern.
             include_directories: Also include directories matching the pattern.
 
         Returns:
             Search results.
         """
         search_pattern = pattern
-        # Escape special characters in search pattern
-        for char in ['\\', '*', '?', '[']:
-            search_pattern = search_pattern.replace(char, '\\' + char)
 
-        # Optionally (default) add wildcard asterisks before and after pattern.
-        if not exact_match:
+        # Optionally escape special characters in search pattern.
+        if literal_match:
+            for char in ['\\', '*', '?', '[']:
+                search_pattern = search_pattern.replace(char, '\\' + char)
+
+        # Add surrounding wildcards unless exact matching is requested or the
+        # pattern already contains explicit wildcards.
+        if not exact_match and (literal_match or not any(
+            char in pattern for char in ['*', '?', '[']
+        )):
             search_pattern = f'*{search_pattern}*'
 
         command = f'find {quote(path)} -name {quote(search_pattern)}'
