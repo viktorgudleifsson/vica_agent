@@ -200,8 +200,6 @@ class DefaultAgent:
             if action["name"] == "submit_patch" and output["returncode"] == 0:
                 submission = output["output"]
 
-                print(f"\n####\nSUBMITTING\n####")
-
                 raise Submitted({
                     "role": "exit",
                     "content": submission,
