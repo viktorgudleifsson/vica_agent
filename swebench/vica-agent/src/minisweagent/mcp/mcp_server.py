@@ -119,7 +119,7 @@ class ViCaTools:
         })
 
         if result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when reading file: {result['output']}"
             )
 
@@ -181,7 +181,7 @@ class ViCaTools:
         })
 
         if result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when listing directory: {result['output']}")
 
         return result['output']
@@ -232,7 +232,7 @@ class ViCaTools:
         result = self.env.execute({"command": command})
 
         if result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when searching for files: {result['output']}"
             )
         if not result['output'].strip():
@@ -304,7 +304,7 @@ class ViCaTools:
         if result['returncode'] == 1:
             return "No matches found."
         if result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when searching for text: {result['output']}"
             )
 
@@ -360,7 +360,7 @@ class ViCaTools:
         })
 
         if result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when creating file: {result['output']}"
             )
 
@@ -382,7 +382,7 @@ class ViCaTools:
         })
 
         if result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when removing file: {result['output']}"
             )
 
@@ -422,7 +422,7 @@ class ViCaTools:
             "command": f"sed -n '{line_number}p' -- {quote(path)}"
         })
         if read_result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when reading line: {read_result['output']}"
             )
         if old_text not in read_result['output']:
@@ -445,7 +445,7 @@ class ViCaTools:
         })
 
         if result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when replacing text: {result['output']}"
             )
 
@@ -491,7 +491,7 @@ class ViCaTools:
             "command": f"sed -n '$=' -- {quote(path)}"
         })
         if line_count_result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when counting lines: {line_count_result['output']}"
             )
         line_count = int(line_count_result['output'].strip() or "0")
@@ -519,7 +519,7 @@ class ViCaTools:
         })
 
         if result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when replacing lines: {result['output']}"
             )
 
@@ -562,7 +562,7 @@ class ViCaTools:
             "command": f"sed -n '$=' -- {quote(path)}"
         })
         if line_count_result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when counting lines: {line_count_result['output']}"
             )
 
@@ -598,7 +598,7 @@ class ViCaTools:
             })
 
         if result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when inserting lines: {result['output']}"
             )
 
@@ -644,7 +644,7 @@ class ViCaTools:
             "command": f"sed -n '$=' -- {quote(path)}"
         })
         if line_count_result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when counting lines: {line_count_result['output']}"
             )
 
@@ -661,7 +661,7 @@ class ViCaTools:
         })
 
         if result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when removing lines: {result['output']}"
             )
 
@@ -702,7 +702,7 @@ class ViCaTools:
         output = result['output']
 
         if result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when checking git diff: {output}"
             )
 
@@ -826,7 +826,7 @@ class ViCaTools:
         })
 
         if result['returncode'] != 0:
-            raise RuntimeError(
+            raise ToolError(
                 f"Error when submitting patch: {result['output']}")
 
         return result['output']
