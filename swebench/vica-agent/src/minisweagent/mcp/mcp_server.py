@@ -418,6 +418,20 @@ class ViCaTools:
         if "\n" in old_text or "\n" in new_text:
             raise ToolError("Multiline replacement is not supported.")
 
+        # Verify that target text can be found
+        read_result = self.env.execute({
+            "command": f"sed -n '{line_number}p' -- {quote(path)}"
+        })
+        if read_result['returncode'] != 0:
+            raise RuntimeError(
+                f"Error when reading line: {read_result['output']}"
+            )
+        if old_text not in read_result['output']:
+            raise ToolError(
+                f"Text to replace was not found on line {line_number}. "
+                "Read the relevant lines and verify the line number and text."
+            )
+
         # Escape special characters in old text (search pattern)
         for char in ['\\', '.', '^', '$', '*', '[', '/']:
             old_text = old_text.replace(char, '\\' + char)
@@ -784,7 +798,7 @@ class ViCaTools:
 
     @tool
     def submit_patch(self, paths: list[str]) -> str:
-        """Submit the current repository changes as the final patch.
+        """Submit target repository changes as the final patch.
 
         The repair agent calls this tool when it has completed the repair
         attempt.
@@ -793,14 +807,24 @@ class ViCaTools:
         reading, editing, or testing after submission.</CRITICAL>
 
         Args:
-            paths: Paths to modified files to include in the patch.
+            paths: Paths to modified files to include in the patch. Specify at
+            least one file. Use exact file paths, not wildcard patterns.
 
         Returns:
             The Git diff containing the submitted changes. Used internally
             for submission handling and not exposed to the agent.
         """
-        result = self.env.execute(
-            {"command": "git diff -- " + " ".join(quote(path) for path in paths)})
+        if not paths:
+            raise ToolError("Specify at least one file with relevant edits to "
+                            "submit.")
+        if any("*" in path or "?" in path for path in paths):
+            raise ToolError(
+                "Wildcard patterns are not supported."
+            )
+
+        result = self.env.execute({
+            "command": "git diff -- " + " ".join(quote(path) for path in paths)
+        })
 
         if result['returncode'] != 0:
             raise RuntimeError(
