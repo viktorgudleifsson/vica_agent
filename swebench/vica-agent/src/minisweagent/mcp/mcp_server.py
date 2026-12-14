@@ -104,31 +104,6 @@ class ViCaTools:
         self.test_command = TEST_COMMAND_VALUES[self.test_command_key]
 
     @tool
-    def test_tool(self, test_arg: str) -> str:
-        """Test MCP communication and environment execution of 'echo' command.
-
-        Args:
-            test_arg: The text to echo within the environment.
-
-        Returns:
-            A confirmation message containing the provided text and the output
-            from the environment.
-        """
-        echo_result = self.env.execute({
-            "command": f"echo {quote(test_arg)}"
-        })
-
-        ls_result = self.env.execute({
-            "command": f"ls -- ."
-        })
-
-        return (
-            f"MCP Test tool: MCP test tool received arg {test_arg}.\n"
-            f"MCP Test tool: Environment echo output: {echo_result['output']}\n"
-            f"MCP Test tool: Environment ls output: {ls_result['output']}"
-        )
-
-    @tool
     def list_directory(self, path: str = ".") -> str:
         """List directory contents, including hidden files and file metadata.
 
@@ -786,7 +761,6 @@ def create_mcp_server(env: Environment) -> FastMCP:
     mcp = FastMCP("ViCa MCP Server")
 
     tools = ViCaTools(env)
-    mcp.add_tool(tools.test_tool)
     mcp.add_tool(tools.list_directory)
     mcp.add_tool(tools.find_files)
     mcp.add_tool(tools.search_text)
