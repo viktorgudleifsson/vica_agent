@@ -147,11 +147,20 @@ class ViCaTools:
             )
         )
 
+        f"<warning>File read output truncated. Showing the first "
+        f"{MAX_OUTPUT_CHARS} characters. Specify a smaller line range.</warning>"
+
         # Truncate long read outputs and prepend a warning message.
         if len(output) > MAX_OUTPUT_CHARS:
+            truncated_output = output[:MAX_OUTPUT_CHARS]
             output = (
-                f"{READ_OVERFLOW_WARNING}\n"
-                f"{output[:MAX_OUTPUT_CHARS]}"
+                f"<warning>File read output truncated. Showing the first "
+                f"{MAX_OUTPUT_CHARS} characters, starting from line "
+                f"{start_line}. Specify a smaller line range, or continue "
+                f"reading by increasing both start_line and end_line. "
+                f"Use search_text to locate lines containing specific "
+                f"text.</warning>\n"
+                f"{truncated_output}"
             )
 
         return output
@@ -169,6 +178,9 @@ class ViCaTools:
             max(1, start_line - 2),
             end_line + 2
         )
+
+    def _get_overflow_warning():
+        pass
 
     @tool
     def list_directory(self, path: str = ".") -> str:
