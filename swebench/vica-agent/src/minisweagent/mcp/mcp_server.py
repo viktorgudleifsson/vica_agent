@@ -632,6 +632,9 @@ class ViCaTools:
 
         return output
 
+    # TODO: If agents get confused by failing tests unrelated to the PR issue,
+    # consider changing this to target specific tests (at the cost of added
+    # complexity!).
     @tool
     def run_tests(self, test_files: list[str]) -> str:
         """Run tests in selected repository test files.
