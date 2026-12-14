@@ -85,17 +85,8 @@ TEST_COMMAND_VALUES = {
 }
 
 
-# TODO: Move overflow limits config (or remove this comment if not necessary)
+# TODO: Move char limits config (or remove this comment if not necessary)
 MAX_OUTPUT_CHARS = 2000
-SEARCH_OVERFLOW_WARNING = (
-    f"<warning>Search results truncated. Showing the first "
-    f"{MAX_OUTPUT_CHARS} characters. Refine your search.</warning>"
-)
-READ_OVERFLOW_WARNING = (
-    f"<warning>File read output truncated. Showing the first "
-    f"{MAX_OUTPUT_CHARS} characters. Specify a smaller line range.</warning>"
-)
-
 
 class ViCaTools:
     def __init__(self, env: Environment):
@@ -147,19 +138,15 @@ class ViCaTools:
             )
         )
 
-        f"<warning>File read output truncated. Showing the first "
-        f"{MAX_OUTPUT_CHARS} characters. Specify a smaller line range.</warning>"
-
         # Truncate long read outputs and prepend a warning message.
         if len(output) > MAX_OUTPUT_CHARS:
             truncated_output = output[:MAX_OUTPUT_CHARS]
             output = (
-                f"<warning>File read output truncated. Showing the first "
-                f"{MAX_OUTPUT_CHARS} characters, starting from line "
-                f"{start_line}. Specify a smaller line range, or continue "
-                f"reading by increasing both start_line and end_line. "
-                f"Use search_text to locate lines containing specific "
-                f"text.</warning>\n"
+                f"<warning>File read output truncated. Specify a smaller line "
+                f"range, or continue reading by increasing both start_line and "
+                f"end_line. Use search_text to locate lines containing "
+                f"specific text. Showing the first {MAX_OUTPUT_CHARS} "
+                f"characters, starting from line {start_line}.</warning>\n"
                 f"{truncated_output}"
             )
 
@@ -178,9 +165,6 @@ class ViCaTools:
             max(1, start_line - 2),
             end_line + 2
         )
-
-    def _get_overflow_warning():
-        pass
 
     @tool
     def list_directory(self, path: str = ".") -> str:
@@ -327,7 +311,10 @@ class ViCaTools:
         # Truncate long search results and prepend a warning message.
         if len(result['output']) > MAX_OUTPUT_CHARS:
             result['output'] = (
-                f"{SEARCH_OVERFLOW_WARNING}\n"
+                f"<warning>Search results truncated. Use a more specific "
+                f"search pattern, restrict the search path, or reduce the "
+                f"number of surrounding lines. Showing the first "
+                f"{MAX_OUTPUT_CHARS} characters.</warning>\n"
                 f"{result['output'][:MAX_OUTPUT_CHARS]}"
             )
 
