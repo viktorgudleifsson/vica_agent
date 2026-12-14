@@ -758,6 +758,24 @@ class ViCaTools:
 
         return result['output']
 
+    # TODO:
+    # REMOVE THIS TOOL AFTER DEV IS FINISHED
+    @tool
+    def request_tool(self, functionality: str, reason: str) -> str:
+        """Request functionality not supported by currently available tools.
+
+        Requests are logged for future development but will not make additional
+        functionality available during the current task.
+
+        Args:
+            functionality: Description of the requested functionality.
+            reason: Why the functionality would help solve the task.
+
+        Returns:
+            Confirmation that the request has been logged.
+        """
+        return "Request logged. Continue using the available tools."
+
 
 def create_mcp_server(env: Environment) -> FastMCP:
     """Create an MCP server with a set of specified tools.
@@ -780,7 +798,9 @@ def create_mcp_server(env: Environment) -> FastMCP:
     mcp.add_tool(tools.insert_lines)
     mcp.add_tool(tools.remove_lines)
     mcp.add_tool(tools.run_tests)
+    mcp.add_tool(tools.check_git_diff)
     mcp.add_tool(tools.submit_patch)
+    mcp.add_tool(tools.request_tool)
     # Add more tools
 
     return mcp
