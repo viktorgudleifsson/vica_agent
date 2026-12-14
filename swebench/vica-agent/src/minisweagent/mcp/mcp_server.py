@@ -88,6 +88,7 @@ TEST_COMMAND_VALUES = {
 # TODO: Move char limits config (or remove this comment if not necessary)
 MAX_OUTPUT_CHARS = 2000
 
+
 class ViCaTools:
     def __init__(self, env: Environment):
         self.env = env
@@ -828,6 +829,13 @@ class ViCaTools:
         if result['returncode'] != 0:
             raise ToolError(
                 f"Error when submitting patch: {result['output']}")
+
+        if not result['output'].strip():
+            raise ToolError(
+                "No changes found in the specified files. "
+                "Verify that your edits were applied and submit the correct "
+                "modified files."
+            )
 
         return result['output']
 
