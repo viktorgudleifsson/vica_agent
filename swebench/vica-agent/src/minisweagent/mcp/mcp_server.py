@@ -103,6 +103,73 @@ class ViCaTools:
         self.test_command_key = REPO_TEST_COMMAND_KEYS[env.repo]
         self.test_command = TEST_COMMAND_VALUES[self.test_command_key]
 
+    def _read_file(
+        self,
+        path: str,
+        start_line: int = 1,
+        end_line: int | None = None
+    ) -> str:
+        """Internal method for reading a file and adding line numbers."""
+        if start_line < 1:
+            raise ToolError("Line numbering starts at 1.")
+
+        if end_line is not None and end_line < start_line:
+            raise ToolError("End line must not be less than start line.")
+
+        if start_line == end_line:
+            line_pattern = f"{start_line}p"
+        elif end_line is None:
+            line_pattern = f"{start_line},$p"
+        else:
+            line_pattern = f"{start_line},{end_line}p"
+
+        result = self.env.execute({
+            "command": f"sed -n '{line_pattern}' -- {quote(path)}"
+        })
+
+        if result['returncode'] != 0:
+            raise RuntimeError(
+                f"Error when reading file: {result['output']}"
+            )
+
+        if not result['output']:
+            return (
+                "No lines to display. The file is empty or the start line "
+                "exceeds the file length."
+            )
+
+        # Add line numbers to read output
+        output = "\n".join(
+            f"{line_number}: {line}"
+            for line_number, line in enumerate(
+                result['output'].splitlines(),
+                start=start_line
+            )
+        )
+
+        # Truncate long read outputs and prepend a warning message.
+        if len(output) > MAX_OUTPUT_CHARS:
+            output = (
+                f"{READ_OVERFLOW_WARNING}\n"
+                f"{output[:MAX_OUTPUT_CHARS]}"
+            )
+
+        return output
+
+    def _get_edit_preview(
+        self,
+        path: str,
+        start_line: int,
+        end_line: int
+    ) -> str:
+        """Internal method for showing results of edits along with surrounding
+        lines."""
+        return self._read_file(
+            path,
+            max(1, start_line - 2),
+            end_line + 2
+        )
+
     @tool
     def list_directory(self, path: str = ".") -> str:
         """List directory contents, including hidden files and file metadata.
@@ -253,73 +320,6 @@ class ViCaTools:
             )
 
         return result['output']
-
-    def _read_file(
-        self,
-        path: str,
-        start_line: int = 1,
-        end_line: int | None = None
-    ) -> str:
-        """Internal method for reading a file and adding line numbers."""
-        if start_line < 1:
-            raise ToolError("Line numbering starts at 1.")
-
-        if end_line is not None and end_line < start_line:
-            raise ToolError("End line must not be less than start line.")
-
-        if start_line == end_line:
-            line_pattern = f"{start_line}p"
-        elif end_line is None:
-            line_pattern = f"{start_line},$p"
-        else:
-            line_pattern = f"{start_line},{end_line}p"
-
-        result = self.env.execute({
-            "command": f"sed -n '{line_pattern}' -- {quote(path)}"
-        })
-
-        if result['returncode'] != 0:
-            raise RuntimeError(
-                f"Error when reading file: {result['output']}"
-            )
-
-        if not result['output']:
-            return (
-                "No lines to display. The file is empty or the start line "
-                "exceeds the file length."
-            )
-
-        # Add line numbers to read output
-        output = "\n".join(
-            f"{line_number}: {line}"
-            for line_number, line in enumerate(
-                result['output'].splitlines(),
-                start=start_line
-            )
-        )
-
-        # Truncate long read outputs and prepend a warning message.
-        if len(output) > MAX_OUTPUT_CHARS:
-            output = (
-                f"{READ_OVERFLOW_WARNING}\n"
-                f"{output[:MAX_OUTPUT_CHARS]}"
-            )
-
-        return output
-
-    def _get_edit_preview(
-        self,
-        path: str,
-        start_line: int,
-        end_line: int
-    ) -> str:
-        """Internal method for showing results of edits along with surrounding
-        lines."""
-        return self._read_file(
-            path,
-            max(1, start_line - 2),
-            end_line + 2
-        )
 
     @tool
     def read_file(
