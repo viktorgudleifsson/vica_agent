@@ -833,6 +833,8 @@ class ViCaTools:
 
     # TODO:
     # REMOVE THIS TOOL AFTER DEV IS FINISHED
+    # Function body is empty, but functionality and reasoning will still be
+    # visible in the task instance trajectory.
     @tool
     def request_tool(self, functionality: str, reason: str) -> str:
         """Request functionality not supported by currently available tools.
