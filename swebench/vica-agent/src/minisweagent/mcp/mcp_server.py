@@ -254,24 +254,13 @@ class ViCaTools:
 
         return result['output']
 
-    @tool
-    def read_file(
+    def _read_file(
         self,
         path: str,
         start_line: int = 1,
         end_line: int | None = None
     ) -> str:
-        """Read lines from a file.
-
-        Start and end lines can be specified to refine read.
-        Long outputs will be truncated.
-
-        Args:
-            path: Path to the file to read.
-            start_line: The first line to read (1-based).
-            end_line: The last line to read. If unspecified, will read from
-                start line to end of file.
-        """
+        """Internal method for reading a file and adding line numbers."""
         if start_line < 1:
             raise ToolError("Line numbering starts at 1.")
 
@@ -294,14 +283,63 @@ class ViCaTools:
                 f"Error when reading file: {result['output']}"
             )
 
-        # Truncate long read outputs and prepend a warning message.
-        if len(result['output']) > MAX_OUTPUT_CHARS:
-            result['output'] = (
-                f"{READ_OVERFLOW_WARNING}\n"
-                f"{result['output'][:MAX_OUTPUT_CHARS]}"
+        if not result['output']:
+            return (
+                "No lines to display. The file is empty or the start line "
+                "exceeds the file length."
             )
 
-        return result['output']
+        # Add line numbers to read output
+        output = "\n".join(
+            f"{line_number}: {line}"
+            for line_number, line in enumerate(
+                result['output'].splitlines(),
+                start=start_line
+            )
+        )
+
+        # Truncate long read outputs and prepend a warning message.
+        if len(output) > MAX_OUTPUT_CHARS:
+            output = (
+                f"{READ_OVERFLOW_WARNING}\n"
+                f"{output[:MAX_OUTPUT_CHARS]}"
+            )
+
+        return output
+
+    def _get_edit_preview(
+        self,
+        path: str,
+        start_line: int,
+        end_line: int
+    ) -> str:
+        """Internal method for showing results of edits along with surrounding
+        lines."""
+        return self._read_file(
+            path,
+            max(1, start_line - 2),
+            end_line + 2
+        )
+
+    @tool
+    def read_file(
+        self,
+        path: str,
+        start_line: int = 1,
+        end_line: int | None = None
+    ) -> str:
+        """Read lines from a file, including line numbers.
+
+        Start and end lines can be specified to refine read.
+        Long outputs will be truncated.
+
+        Args:
+            path: Path to the file to read.
+            start_line: The first line to read (1-based).
+            end_line: The last line to read. If unspecified, will read from
+                start line to end of file.
+        """
+        return self._read_file(path, start_line, end_line)
 
     @tool
     def create_file(self, path: str, content: str = "") -> str:
@@ -398,7 +436,13 @@ class ViCaTools:
                 f"Error when replacing text: {result['output']}"
             )
 
-        return f"Replacement command completed for {path}, line {line_number}."
+        # Create preview of edit
+        preview = self._get_edit_preview(path, line_number, line_number)
+
+        return (
+            f"Replacement command completed for {path}, line {line_number}.\n"
+            f"File content after replacement:\n{preview}"
+        )
 
     @tool
     def replace_lines(
@@ -466,8 +510,15 @@ class ViCaTools:
                 f"Error when replacing lines: {result['output']}"
             )
 
-        return (f"Replacement command completed for {path}, "
-                f"lines {start_line}-{end_line}.")
+        # Create preview of edit
+        # Adjust end_line based on replacement length
+        new_end_line = start_line + new_text.count("\n")
+        preview = self._get_edit_preview(path, start_line, new_end_line)
+
+        return (
+            f"Successfully replaced lines {start_line}-{end_line}.\n"
+            f"File content after replacement:\n{preview}"
+        )
 
     @tool
     def insert_lines(
@@ -538,7 +589,16 @@ class ViCaTools:
                 f"Error when inserting lines: {result['output']}"
             )
 
-        return f"Line insertion command completed for {path}, line {line_number}."
+        # Create preview of edit
+        # Adjust end_line based on replacement length
+        end_line = line_number + new_text.count("\n")
+        preview = self._get_edit_preview(path, line_number, end_line)
+
+        return (
+            f"Line insertion command completed for {path}, "
+            f"line {line_number}.\n"
+            f"File content after replacement:\n{preview}"
+        )
 
     @tool
     def remove_lines(
@@ -578,7 +638,7 @@ class ViCaTools:
         line_count = int(line_count_result['output'].strip() or "0")
         if end_line > line_count:
             raise ToolError(
-                f"Invalid insertion line (max {line_count})."
+                f"End line exceeds file length ({line_count} lines)."
             )
 
         delete_arg = f"{start_line},{end_line}d"
@@ -592,8 +652,14 @@ class ViCaTools:
                 f"Error when removing lines: {result['output']}"
             )
 
-        return (f"Line removal command completed for {path}, "
-                f"lines {start_line}-{end_line}.")
+        # Create preview of edit
+        preview = self._get_edit_preview(path, start_line, start_line)
+
+        return (
+            f"Line removal command completed for {path}, "
+            f"lines {start_line}-{end_line}.\n"
+            f"File content after replacement:\n{preview}"
+        )
 
     @tool
     def check_git_diff(self, paths: list[str] | None = None) -> str:
