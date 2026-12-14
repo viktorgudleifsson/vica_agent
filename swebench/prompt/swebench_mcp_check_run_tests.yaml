@@ -106,3 +106,4 @@ model:
     api_base: "http://localhost:8000/v1"
     api_key: "EMPTY"
     tool_choice: "auto"
+    parallel_tool_calls: false
