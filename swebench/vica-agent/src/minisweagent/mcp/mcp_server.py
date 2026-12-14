@@ -865,8 +865,10 @@ def create_mcp_server(env: Environment) -> FastMCP:
     mcp.add_tool(tools.find_files)
     mcp.add_tool(tools.search_text)
     mcp.add_tool(tools.read_file)
-    mcp.add_tool(tools.create_file)
-    mcp.add_tool(tools.remove_file)
+    # Disabled. Redundant without allowing agent script running.
+    # mcp.add_tool(tools.create_file)
+    # Disabled. Redundant without allowing agent script running.
+    # mcp.add_tool(tools.remove_file)
     mcp.add_tool(tools.replace_text)
     mcp.add_tool(tools.replace_lines)
     mcp.add_tool(tools.insert_lines)
@@ -875,6 +877,5 @@ def create_mcp_server(env: Environment) -> FastMCP:
     mcp.add_tool(tools.check_git_diff)
     mcp.add_tool(tools.submit_patch)
     mcp.add_tool(tools.request_tool)
-    # Add more tools
 
     return mcp
