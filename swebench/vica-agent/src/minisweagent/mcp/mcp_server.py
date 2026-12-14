@@ -709,14 +709,20 @@ class ViCaTools:
         before invoking this tool.
 
         Args:
-            test_files: Paths to test files. Each path must end with '.py'. At
-                least one file must be specified.
+            test_files: Paths to existing Python test files. Specify at least
+                one file. Use exact file paths, not wildcard patterns.
 
         Returns:
             Test results and error messages.
         """
         if not test_files:
             raise ToolError("Specify at least one test file.")
+
+        if any("*" in path or "?" in path for path in test_files):
+            raise ToolError(
+                "Wildcard patterns are not supported. Use find_files to locate "
+                "test files and provide their exact paths."
+            )
 
         if any(not path.endswith(".py") for path in test_files):
             raise ToolError("All test file paths must end with '.py'.")
