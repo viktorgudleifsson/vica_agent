@@ -390,15 +390,16 @@ class ViCaTools:
 
         Args:
             path: Path to the file to edit.
-            line_number: Line number at which to replace text (1-based).
-            old_text: Literal text to replace.
-            new_text: Replacement text.
+            line_number: Line number on which to replace text (1-based).
+            old_text: Non-empty literal text to replace. Must be single-line.
+            new_text: Literal replacement text. Must be single-line. Can be
+                empty.
 
         Returns:
             Result of the text replacement operation.
         """
         if line_number < 1:
-            raise ToolError("Line number must be positive.")
+            raise ToolError("Line numbering starts at 1.")
         if not old_text:
             raise ToolError("Text to replace must not be empty.")
         if "\n" in old_text or "\n" in new_text:
@@ -434,13 +435,12 @@ class ViCaTools:
     ) -> str:
         """Replace lines of text in a file.
 
-        Replacement content can be single-line or multi-line.
-
         Args:
             path: Path to the file to edit.
-            start_line: The first line to replace (1-based).
-            end_line: The last line to replace (inclusive).
+            start_line: First line to replace (1-based).
+            end_line: Last line to replace (inclusive).
             new_text: Non-empty literal replacement text.
+                Can be single-line or multi-line.
 
         Returns:
             Result of the line replacement operation.
@@ -494,8 +494,6 @@ class ViCaTools:
         return (f"Replacement command completed for {path}, "
                 f"lines {start_line}-{end_line}.")
 
-    # TODO: Align "line" tool argument descriptions
-
     @tool
     def insert_lines(
         self,
@@ -505,14 +503,12 @@ class ViCaTools:
     ) -> str:
         """Insert lines of text in a file.
 
-        Specifying the line number immediately after the final line appends the
-        text to the file.
-        Inserted text can be single-line or multi-line.
-
         Args:
             path: Path to the file to edit.
             line_number: Line number before which to insert text (1-based).
-            new_text: The literal text to insert.
+                Specify the last line number plus one to append text.
+            new_text: Non-empty literal text to insert. Can be single-line or
+                multi-line.
 
         Returns:
             Result of the line insertion operation.
@@ -580,8 +576,8 @@ class ViCaTools:
 
         Args:
             path: Path to the file to edit.
-            start_line: The first line to remove (1-based).
-            end_line: The last line to remove (inclusive).
+            start_line: First line to remove (1-based).
+            end_line: Last line to remove (inclusive).
 
         Returns:
             Result of the removal operation.
@@ -728,16 +724,13 @@ class ViCaTools:
     # DONE create_file   (touch, echo >, cat >)
     # DONE delete_file   (rm)
     # DONE replace_text  (sed -i, awk)
-    # check_diff    (git diff)
-    # run_tests     (pytest, else repo dependent)
+    # DONEcheck_diff    (git diff)
+    # DONE run_tests     (pytest, else repo dependent)
 
     # (copy_file)     (cp)
     # (move_file)     (mv)
     # (create_dir)  (mkdir)
     # (view_diff)   (git diff)
-
-    # Limit maximum output or somehow truncate/prune. Agent grep'd for "TODO"
-    # when testing, resulting in 13k characters found.
 
     @tool
     def submit_patch(self, paths: list[str]) -> str:
