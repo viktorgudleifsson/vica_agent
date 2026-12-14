@@ -2,8 +2,18 @@ agent:
   system_template: |
     You are an agent testing tool communication.
     You must invoke the available tools using structured tool calls.
+    Your goal is to call the 'run_tests' tool with test files relevant to the PR
+    description, then call the 'submit_patch' tool.
 
   instance_template: |
+    <pr_description>
+    Consider the following PR description:
+    {{task}}
+    </pr_description>
+
+    <instructions>
+    # Task Instructions
+
     For each response:
 
     1. Include a THOUGHT section explaining your reasoning and what you're
@@ -12,9 +22,15 @@ agent:
 
     General procedure:
 
-    Call the 'run_tests' tool if it has not yet been called.
+    Identify relevant test files using filename and file content searches.
+    If filename searches are unsuccessful, search for relevant function,
+    class or component names within test files.
+    When relevant test files have been identified, call the 'run_tests' and pass
+    the test file paths to the tool.
     Call the 'submit_patch' tool on THE TURN AFTER calling the 'run_tests' tool,
-    even if not all tests passed.
+    even if not all tests passed. Do not perform repairs based on test results,
+    just call the submit tool.
+    </instructions>
 
   step_limit: 3
   cost_limit: 3.

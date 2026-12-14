@@ -56,14 +56,31 @@ REPO_TEST_COMMAND_KEYS = {
     "sphinx-doc/sphinx": "TEST_SPHINX",
     "sympy/sympy": "TEST_SYMPY"
 }
+# Old
+# TEST_COMMAND_VALUES = {
+#     "TEST_PYTEST": "pytest -q --tb=short -rf --disable-warnings",
+#     "TEST_DJANGO": "./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel 1",
+#     "TEST_SEABORN": "pytest --no-header -rA",
+#     "TEST_SPHINX": "tox --current-env -epy39 -v --",
+#     "TEST_SYMPY": (
+#         "PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' "
+#         "bin/test -C --verbose"
+#     )
+# }
+# Adjusted for reduced output
 TEST_COMMAND_VALUES = {
     "TEST_PYTEST": "pytest -q --tb=short -rf --disable-warnings",
-    "TEST_DJANGO": "./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel 1",
-    "TEST_SEABORN": "pytest --no-header -rA",
-    "TEST_SPHINX": "tox --current-env -epy39 -v --",
+    "TEST_DJANGO": (
+        "./tests/runtests.py --verbosity 1 --settings=test_sqlite"
+        "--parallel 1"
+    ),
+    "TEST_SEABORN": "pytest --no-header -q --tb=short -rf --disable-warnings",
+    "TEST_SPHINX": (
+        "tox --current-env -epy39 -- -q --tb=short -rf --disable-warnings"
+    ),
     "TEST_SYMPY": (
         "PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' "
-        "bin/test -C --verbose"
+        "bin/test -C --tb=short"
     )
 }
 
@@ -83,8 +100,8 @@ READ_OVERFLOW_WARNING = (
 class ViCaTools:
     def __init__(self, env: Environment):
         self.env = env
-        test_command_key = REPO_TEST_COMMAND_KEYS[env.repo]
-        self.test_command = TEST_COMMAND_VALUES[test_command_key]
+        self.test_command_key = REPO_TEST_COMMAND_KEYS[env.repo]
+        self.test_command = TEST_COMMAND_VALUES[self.test_command_key]
 
     @tool
     def test_tool(self, test_arg: str) -> str:
@@ -141,6 +158,9 @@ class ViCaTools:
                    ) -> str:
         """Recursively search for filenames matching a pattern.
 
+        Searches are always recursive. The pattern matches filenames, not
+        directory paths.
+
         Args:
             pattern: Filename search pattern. Supports wildcards by default.
             path: Path to directory to search recursively from.
@@ -187,7 +207,7 @@ class ViCaTools:
                     pattern: str,
                     path: str = ".",
                     recursive: bool = True,
-                    regex: bool = False,
+                    regex: bool = True,
                     filenames_only: bool = False,
                     line_numbers: bool = True,
                     lines_before: int = 0,
@@ -199,12 +219,14 @@ class ViCaTools:
         Long results will be truncated.
 
         Args:
-            pattern: The pattern to match.
+            pattern: Search pattern. Supports extended regular expressions.
             path: Path to directory or file to search.
             recursive: Recursively search subdirectories. If False, path must
                 refer to a file.
-            regex: Use regex matching instead of literal matching.
+            regex: Interpret the pattern as an extended regular expression. Set
+                to False for literal text matching.
             filenames_only: Return only the names of files containing matches.
+                Ignores line_numbers, lines_before, and lines_after.
             line_numbers: Include line numbers for matches.
             lines_before: Number of lines to include before each match.
             lines_after: Number of lines to include after each match.
@@ -222,18 +244,20 @@ class ViCaTools:
             command += "F"
         if filenames_only:
             command += "l"
-        if line_numbers:
-            command += "n"
-        if lines_before < 0:
-            raise ToolError(
-                f"Argument 'lines_before' must not be negative.")
-        elif lines_before > 0:
-            command += f" -B {lines_before}"
-        if lines_after < 0:
-            raise ToolError(
-                f"Argument 'lines_after' must not be negative.")
-        elif lines_after > 0:
-            command += f" -A {lines_after}"
+        # Only add line number flags if 'filenames_only' is False
+        else:
+            if line_numbers:
+                command += "n"
+            if lines_before < 0:
+                raise ToolError(
+                    f"Argument 'lines_before' must not be negative.")
+            elif lines_before > 0:
+                command += f" -B {lines_before}"
+            if lines_after < 0:
+                raise ToolError(
+                    f"Argument 'lines_after' must not be negative.")
+            elif lines_after > 0:
+                command += f" -A {lines_after}"
 
         result = self.env.execute({
             "command": f"{command} -- {quote(pattern)} {quote(path)}"
@@ -601,25 +625,65 @@ class ViCaTools:
                 f"lines {start_line}-{end_line}.")
 
     @tool
-    def run_tests(self) -> str:
-        """Run  the repository's unit tests.
+    def run_tests(self, test_files: list[str]) -> str:
+        """Run tests in selected repository test files.
 
-        Use the results to identify defects and regressions in the repair.
-        Passing all tests does not guarantee a correct repair.
+        Identify test files relevant to the issue or your edits
+        before invoking this tool.
+
+        Args:
+            test_files: Paths to test files. Each path must end with '.py'. At
+                least one file must be specified.
 
         Returns:
-            Results of test execution.
+            Test results and error messages.
         """
-        result = self.env.execute({
-            "command": self.test_command
-        })
+        if not test_files:
+            raise ToolError("Specify at least one test file.")
 
-        # if result['returncode'] != 0:
-        #     raise RuntimeError(
-        #         f"Error when running tests: {result['output']}"
-        #     )
+        if any(not path.endswith(".py") for path in test_files):
+            raise ToolError("All test file paths must end with '.py'.")
 
-        return result['output']
+        test_command = self.test_command
+        # Handle Django tests expecting MODULE.FILE when specifying tests
+        if self.test_command_key == "TEST_DJANGO":
+            for path in test_files:
+                if not path.startswith("tests/"):
+                    raise ToolError(
+                        "Django test file paths must start with 'tests/'."
+                    )
+                # Split and omit 'tests
+                split = path.split('/')[1:]
+                # Join remaining substrings and remove '.py' tail
+                test_input = '.'.join(split)[:-3]
+                test_command += f" {quote(test_input)}"
+        else:
+            for path in test_files:
+                test_command += f" {quote(path)}"
+
+        result = self.env.execute({"command": test_command})
+
+        returncode = result["returncode"]
+        output = result["output"]
+        exception_info = result.get("exception_info", "")
+
+        # More info than other tools to help agents identify issues.
+        # Consider
+        # https://docs.pytest.org/en/stable/reference/exit-codes.html
+        if exception_info:
+            status = f"Test execution failed: {exception_info}"
+        elif returncode == 0:
+            status = "All tests passed successfully."
+        else:
+            status = (
+                "Test run unsuccessful. Inspect the output for failed tests or "
+                "test execution errors."
+            )
+
+        return (
+            f"<status>{status}</status>\n"
+            f"<test_output>\n{output}\n</test_output>"
+        )
 
     # TODO:
     # DONE find_files    (find)
