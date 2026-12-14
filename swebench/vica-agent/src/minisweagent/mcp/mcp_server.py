@@ -625,6 +625,43 @@ class ViCaTools:
                 f"lines {start_line}-{end_line}.")
 
     @tool
+    def check_git_diff(self, paths: list[str] | None = None) -> str:
+        """Inspect unstaged changes to tracked repository files.
+
+        Shows all edits, or optionally only edits in selected files. Newly
+        created files are NEVER tracked and CANNOT be included.
+
+        Args:
+            paths: Paths to files to inspect. If omitted, show all unstaged
+                changes to tracked files in the repository.
+
+        Returns:
+            Repository changes, or a message if no changes are found.
+        """
+        command = "git diff"
+
+        if paths:
+            if any(not path for path in paths):
+                raise ToolError("Path must not be empty.")
+            command += " --"
+            for path in paths:
+                command += f" {quote(path)}"
+
+        result = self.env.execute({"command": command})
+
+        output = result['output']
+
+        if result['returncode'] != 0:
+            raise RuntimeError(
+                f"Error when checking git diff: {output}"
+            )
+
+        if not output.strip():
+            return "No changes found in tracked files."
+
+        return output
+
+    @tool
     def run_tests(self, test_files: list[str]) -> str:
         """Run tests in selected repository test files.
 
