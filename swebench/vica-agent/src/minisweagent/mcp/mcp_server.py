@@ -708,7 +708,10 @@ class ViCaTools:
             )
 
         if not output.strip():
-            return "No changes found in tracked files."
+            return (
+                "No changes found in tracked files. Verify that your edits "
+                "were applied before submitting."
+            )
 
         return output
 
