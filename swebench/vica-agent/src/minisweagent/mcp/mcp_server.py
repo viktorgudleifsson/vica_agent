@@ -259,7 +259,8 @@ class ViCaTools:
 
         Args:
             pattern: Search pattern. Supports extended regular expressions.
-            path: Path to directory or file to search.
+            path: Path to directory or file to search. Does not support wildcard
+                patterns.
             recursive: Recursively search subdirectories. If False, path must
                 refer to a file.
             regex: Interpret the pattern as an extended regular expression. Set
@@ -273,6 +274,15 @@ class ViCaTools:
         Returns:
             Search results formatted according to the provided arguments.
         """
+        if any(char in path for char in ("*", "?", "[")):
+            raise ToolError(
+                "Wildcard paths are not supported. Specify a single directory "
+                "or file path, or use find_files to locate matching files."
+            )
+
+        # Normalize Windows-style path separators
+        path = path.replace("\\", "/")
+
         command = "grep -"
         # Build grep arguments, booleans first
         if recursive:
