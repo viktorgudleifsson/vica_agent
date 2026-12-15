@@ -221,6 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ViCa project
 /swebench/results/
 /swebench/evaluations/
 .vscode/
+/swebench/logs/
