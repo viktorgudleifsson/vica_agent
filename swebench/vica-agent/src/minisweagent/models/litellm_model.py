@@ -22,6 +22,7 @@ from minisweagent.models.utils.openai_multimodal import expand_multimodal_conten
 from minisweagent.models.utils.retry import retry
 
 logger = logging.getLogger("litellm_model")
+litellm.suppress_debug_info = True
 
 
 class LitellmModelConfig(BaseModel):
