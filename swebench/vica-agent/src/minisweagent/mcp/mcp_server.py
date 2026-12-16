@@ -730,7 +730,7 @@ class ViCaTools:
     # complexity!).
     @tool
     def run_tests(self, test_files: list[str]) -> str:
-        """Run tests in selected repository test files.
+        """Run tests from specified Python test files.
 
         Identify test files relevant to the issue or your edits
         before invoking this tool.
@@ -745,14 +745,24 @@ class ViCaTools:
         if not test_files:
             raise ToolError("Specify at least one test file.")
 
-        if any("*" in path or "?" in path for path in test_files):
+        if any(char in path for path in test_files for char in ("*", "?", "[")):
             raise ToolError(
                 "Wildcard patterns are not supported. Use find_files to locate "
                 "test files and provide their exact paths."
             )
-
         if any(not path.endswith(".py") for path in test_files):
             raise ToolError("All test file paths must end with '.py'.")
+        # Ensure path exists
+        for path in test_files:
+            result = self.env.execute({
+                "command": f"test -f {quote(path)}"
+            })
+            if result['returncode'] != 0:
+                raise ToolError(
+                    f"Test file not found: {path}. "
+                    "Use find_files or search_text to locate test files "
+                    "relevant to the reported issue or your edits."
+                )
 
         test_command = self.test_command
         # Handle Django tests expecting MODULE.FILE when specifying tests
