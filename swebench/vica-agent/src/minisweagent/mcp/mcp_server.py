@@ -540,7 +540,8 @@ class ViCaTools:
         preview = self._get_edit_preview(path, start_line, new_end_line)
 
         return (
-            f"Successfully replaced lines {start_line}-{end_line}.\n"
+            f"Line replacement command completed for {path}, "
+            f"lines {start_line}-{end_line}.\n"
             f"File content after replacement:\n{preview}"
         )
 
