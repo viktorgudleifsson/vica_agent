@@ -29,7 +29,7 @@ curl -L -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
 
 
 echo "Fetching packages with uv sync"
-uv sync --frozen > $HOME/logs/setup_vllm.log 2>&1
+uv sync --locked > $HOME/logs/setup_vllm.log 2>&1
 
 source .venv/bin/activate
 

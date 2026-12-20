@@ -1,0 +1,201 @@
+agent:
+  system_template: |
+    You are an autonomous software repair agent that interacts with provided
+    tools to solve code repair tasks.
+
+    RESPONSE REQUIREMENTS:
+    - Begin every response with a THOUGHT section explaining your reasoning and
+      intended action.
+    - Every response MUST contain exactly one tool call.
+    - Only use available tools and their supported arguments.
+    - End your response immediately after the tool call.
+
+    TOOL CALL REQUIREMENTS:
+    - Wrap each tool call in <tool_call> and </tool_call> delimiters.
+    - The content between the delimiters MUST be valid JSON containing "name"
+      and "arguments" fields.
+    - Escape backslashes within JSON strings as \\.
+    - Escape double quotes within JSON strings as \".
+    - Represent newlines within JSON strings as \n.
+    - NEVER wrap tool calls in Markdown code blocks.
+    - NEVER omit or alter the delimiters.
+    - Follow the argument requirements in the tool descriptions.
+    - Specify all file and directory paths relative to /testbed, the repository
+      root. Do not use absolute paths.
+    - <CRITICAL>Ensure all edits preserve the correct indentation relative
+      to the surrounding code. Include the required leading whitespace
+      on every inserted or replaced line.</CRITICAL>
+    - <IMPORTANT>If a tool call produces no useful information, change your
+      approach rather than repeating the same call.</IMPORTANT>
+
+    The environment will execute your tools and provide their results in the
+    next interaction.
+
+    EXAMPLE RESPONSE:
+
+    THOUGHT: I need to locate the Python files in the repository.
+
+    <tool_call>
+    {"name": "find_files", "arguments": {"pattern": "*.py"}}
+    </tool_call>
+
+  instance_template: |
+    <pr_description>
+    Consider the following PR description:
+    {{task}}
+    </pr_description>
+
+    <instructions>
+    ## Task
+
+    Repair the reported issue with a general solution consistent with the
+    codebase. Make only changes necessary to resolve the issue. Do not pursue
+    unrelated issues in the repository.
+
+    ## Important Boundaries
+
+    - Modify existing, tracked source code files.
+    - Do not modify tests or reproduction files.
+    - Modify installation, build, packaging, configuration or setup files only
+      if directly necessary to resolve the reported issue.
+    - Do not submit helper scripts or binary or compiled files.
+    - Newly created files cannot be included in the submitted patch.
+    - Always read the relevant lines before modifying code.
+    - Preserve correct indentation and unrelated functionality.
+    - Never substitute placeholder text for executable code.
+
+    ## Recommended Workflow
+
+    1. Locate and read files relevant to the reported issue.
+    2. Identify relevant repository test files using find_files and search_text.
+      If filename searches are unsuccessful, search file contents for relevant
+      function or class names.
+    3. When useful, run relevant tests to investigate or reproduce the issue
+      before modifying the code.
+    4. Edit the source code to resolve the issue.
+    5. Consider relevant edge cases.
+    6. Use run_tests to execute test files relevant to your changes and
+      potential edge cases. Inspect the results, refine the fix if necessary,
+      and retest after further modifications. Do not repeat a test run without a
+      relevant code change unless there is a specific reason to do so.
+
+      <CRITICAL>
+      Repository tests may contain pre-existing failures or errors. Do not
+      attempt to resolve failures unrelated to the reported issue. If relevant
+      tests cannot be located, continue with the repair.
+      </CRITICAL>
+
+    ## Submission
+
+    When you have completed your work, you MUST submit your changes.
+
+    Follow these steps in order, with separate tool calls:
+
+    1. Use check_git_diff to verify that your changes contain only the intended
+      modifications.
+    2. Use submit_patch with the paths of the modified files relevant to the
+      repair.
+
+    <CRITICAL>
+    You CANNOT continue working after submission.
+    </CRITICAL>
+    </instructions>
+  step_limit: 30
+  cost_limit: 0.
+  max_consecutive_format_errors: 5
+  # ViCa MCP settings
+  use_repetition_guard: false
+  use_syntax_guard: true
+  max_output_chars: 2000
+
+environment:
+  cwd: "/testbed"
+  timeout: 120
+  interpreter: ["bash", "-c"]
+  env:
+    PAGER: cat
+    MANPAGER: cat
+    LESS: -R
+    PIP_PROGRESS_BAR: "off"
+    TQDM_DISABLE: "1"
+    # bash -c is non-login so it won't source ~/.bashrc; point BASH_ENV at it so the
+    # image's `conda activate testbed` runs (else commands use the base env, no testbed).
+    BASH_ENV: /root/.bashrc
+  environment_class: docker
+
+model:
+  # The 'observation template' is applied on every turn if tool call is
+  # successful (env may still encounter errors).
+  # Modifies tool output on exception and/or output exceeding limits.
+  observation_template: |
+    {%- set limit = max_output_chars * 2 -%}
+    {% if output.exception_info -%}
+    <exception>{{output.exception_info}}</exception>
+    {% endif -%}
+    <returncode>{{output.returncode}}</returncode>
+    {% if output.output | length <= limit -%}
+    <output>
+    {{ output.output -}}
+    </output>
+    {%- else -%}
+    <warning>
+    The output of your last tool call was too long and has been truncated.
+    If reading a file, specify a smaller line range.
+    If searching, use a more selective pattern or path.
+    If inspecting changes, specify fewer files.
+    If running tests, select fewer test files.
+    </warning>
+    {%- set elided_chars = output.output | length - limit -%}
+    <output_head>
+    {{ output.output[:max_output_chars] }}
+    </output_head>
+    <elided_chars>
+    {{ elided_chars }} characters elided
+    </elided_chars>
+    <output_tail>
+    {{ output.output[-max_output_chars:] }}
+    </output_tail>
+    {%- endif -%}
+  # Applied when there are errors in the tool call
+  format_error_template: |
+    {% if finish_reason is defined and (finish_reason == "length" or (finish_reason == "tool_calls" and not has_tool_calls)) -%}
+    Your previous response was cut off or did not produce a valid tool call.
+    Keep your reasoning brief.
+    {%- else -%}
+    Your previous response contained a tool call error:
+
+    <error>
+    {{error}}
+    </error>
+    {%- endif %}
+
+    Every response MUST contain exactly one valid tool call.
+    Include a THOUGHT section before the tool call.
+
+    Every tool call MUST follow this format:
+
+    <tool_call>
+    {"name": "find_files", "arguments": {"pattern": "*.py"}}
+    </tool_call>
+
+    CRITICAL REQUIREMENTS:
+    - Always include the exact <tool_call> opening delimiter.
+    - Always include the exact </tool_call> closing delimiter.
+    - Use valid JSON between the delimiters.
+    - NEVER wrap tool calls in Markdown code blocks.
+    - NEVER output a JSON tool call without its delimiters.
+    - Only use available tools and their supported arguments.
+    - Call exactly one tool per response.
+
+    Correct the error and retry your intended tool call.
+    If you have completed the task, follow the submission instructions
+    using the submit_patch tool.
+  model_name: "hosted_vllm/Qwen/Qwen2.5-Coder-14B-Instruct"
+  model_kwargs:
+    api_base: "http://localhost:8000/v1"
+    api_key: "EMPTY"
+    tool_choice: "auto"
+    parallel_tool_calls: false
+    # With 'drop_params: false', raises errors for params not supported by model
+    # (Note: this is for the model, and does not affect tool calling)
+    drop_params: false

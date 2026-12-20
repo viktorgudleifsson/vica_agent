@@ -4,9 +4,14 @@ export MSWEA_COST_TRACKING=ignore_errors
 set -Eeuo pipefail
 trap 'echo "ERROR: Script failed at line $LINENO (exit code $?)"' ERR
 
-source $HOME/.config/mini-swe-agent/.env
-source $SWEBENCH_PATH/config/swebench.env
-source $SWEBENCH_PATH/$SWEBENCH_VENV_NAME/bin/activate
+
+SWEBENCH_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+source "$SWEBENCH_PATH/config/swebench.env"
+source "$SWEBENCH_PATH/$SWEBENCH_VENV_NAME/bin/activate"
+
+cd "$SWEBENCH_PATH"
+
 
 WORKERS=1
 SLICE=0:
@@ -17,15 +22,15 @@ PROMPT=swebench
 
 
 HELP_MSG="
-Usage: $0 
+Usage:
+$0
     --size SIZE (Size of the model)
     --subset SUBSET (Which subset of SWE-bench [default: lite])
     --split SPLIT (dev: for development set, test: for full set [default:dev])
     --slice SLICE (Slice the dataset)
     --workers WORKERS (Amount of workers)
     --prompt PROMPT (What prompt configuration to use)
-    \n
-    "
+    \n"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -107,7 +112,7 @@ With these settings:
 --output $OUTPUT_DIR
 \n"
 
-mini-extra swebench \
+"$SWEBENCH_PATH/$SWEBENCH_VENV_NAME/bin/vica-extra" swebench \
     --subset $SUBSET \
     --split $SPLIT \
     --config $PROMPT_CONFIG \
