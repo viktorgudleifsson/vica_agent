@@ -17,11 +17,12 @@ https://gofastmcp.com/docs/getting-started/quickstart
 """
 Notes:
     - Docstrings, as well as types and descriptions of args will be included in
-      JSON tool description.
-    - `quote` is used to escape strings so that the environment's shell
-      interprets them as single, literal arguments. This prevents arguments in
-      model output from being interpreted as additional commands. - The
-      ViCaTools class primarily serves as a way to make the SWE-bench task
+      JSON tool description. This requires the docstrings to be properly
+      formatted. This module follows Google's docstring style.
+    - The `quote(str)`-call is used to escape strings so that the environment's
+      shell interprets them as single, literal arguments. This prevents
+      arguments in model output from being interpreted as additional commands.
+      - The ViCaTools class primarily serves as a way to make the SWE-bench task
       instance Docker env visible to the MCP tools without interfering with the
       MCP tool schema (i.e., ensures that 'env' is not visible as a tool arg).
     - The double dashes, `--`, explicitly marks the end of command-line options
