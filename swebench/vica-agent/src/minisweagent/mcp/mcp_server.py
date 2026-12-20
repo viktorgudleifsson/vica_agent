@@ -1,8 +1,9 @@
+import json
 
 from fastmcp import FastMCP
 from fastmcp.tools import tool
 from fastmcp.exceptions import ToolError
-from minisweagent import Environment
+from minisweagent.environments.docker import DockerEnvironment
 
 from shlex import quote
 from textwrap import dedent
@@ -119,6 +120,77 @@ class ViCaTools:
             max(1, start_line - 2),
             end_line + 2
         )
+
+    def _syntax_warning(self, path) -> tuple[str | None, bool]:
+        """Internal method using Python's `compile()` function to generate a
+        warning message on basic syntax errors. Call at the end of an editing
+        tool call.
+        Note: The `compile()`function only reports the first detected syntax
+        error."""
+        # Script to compile text provided through a sys arg.
+        # Prints error attributes as JSON within the Docker environment.
+        script = dedent("""
+            import sys
+            import json
+
+            try:
+                with open(sys.argv[1], "rb") as f:
+                    compile(f.read(), sys.argv[1], "exec")
+            except SyntaxError as e:
+                print(json.dumps({
+                    "type": type(e).__name__,
+                    "filename": e.filename,
+                    "lineno": e.lineno,
+                    "offset": e.offset,
+                    "text": e.text,
+                    "msg": e.msg,
+                    "end_lineno": getattr(e, "end_lineno", None),
+                    "end_offset": getattr(e, "end_offset", None),
+                }))
+                sys.exit(1)
+        """)
+        # Run script and pass code in path as a string
+        command = f"python -c {quote(script)} {quote(path)}"
+        compile_result = self.env.execute({"command": command})
+
+        syntax_error = False
+
+        if compile_result["returncode"] == 0:
+            return None, syntax_error
+
+        try:
+            error = json.loads(compile_result["output"])
+        except json.JSONDecodeError:
+            # This logic branch is currently unused
+            return (
+                "\n<WARNING>Syntax validation could not be completed:\n"
+                f"{compile_result['output']}"
+                f"{compile_result['exception_info']}"
+                "</WARNING>\n", syntax_error
+            )
+
+        # Error found, JSON validation successful
+        syntax_error = True
+
+        warning_message = (
+            "\n<WARNING>The edited file contains a syntax error.\n"
+            f"Error Type: {error['type']}\n"
+            f"Error Description: {error['msg']}\n"
+            f"Error Line: {error['lineno']}\n"
+        )
+        # Guard against 'text' being None.
+        # Strip trailing whitespace chars from 'text'.
+        if error['text']:
+            warning_message += f"Error Source: {error['text'].rstrip()}\n"
+
+        warning_message += (
+            "\n<CRITICAL>Read the current file around the reported Error Line "
+            "before attempting another edit. Previous edits may have changed "
+            "line numbers.</CRITICAL>\n"
+            "</WARNING>\n"
+        )
+
+        return warning_message, syntax_error
 
     @tool
     def list_directory(self, path: str = ".") -> str:
@@ -413,12 +485,20 @@ class ViCaTools:
                 f"Error when replacing text: {result['output']}"
             )
 
-        # Create preview of edit
-        preview = self._get_edit_preview(path, line_number, line_number)
+        return_message = (f"Replacement command completed for {path}, "
+                          f"line {line_number}.\n")
 
+        # Append warning in case of basic syntax errors in path
+        if path.endswith(".py"):
+            syntax_warning, syntax_error = self._syntax_warning(path)
+            if syntax_error:
+                return return_message + syntax_warning
+
+        # Append preview of edit if no syntax error
+        edit_preview = self._get_edit_preview(path, line_number, line_number)
         return (
-            f"Replacement command completed for {path}, line {line_number}.\n"
-            f"File content after replacement:\n{preview}"
+            return_message +
+            f"File content after replacement:\n{edit_preview}"
         )
 
     @tool
@@ -487,15 +567,22 @@ class ViCaTools:
                 f"Error when replacing lines: {result['output']}"
             )
 
-        # Create preview of edit
+        return_message = (f"Replacement command completed for {path}, "
+                          f"lines {start_line}-{end_line}.\n")
+
+        # Append warning in case of basic syntax errors in path
+        if path.endswith(".py"):
+            syntax_warning, syntax_error = self._syntax_warning(path)
+            if syntax_error:
+                return return_message + syntax_warning
+
         # Adjust end_line based on replacement length
         new_end_line = start_line + new_text.count("\n")
-        preview = self._get_edit_preview(path, start_line, new_end_line)
-
+        # Append preview of edit if no syntax error
+        edit_preview = self._get_edit_preview(path, start_line, new_end_line)
         return (
-            f"Line replacement command completed for {path}, "
-            f"lines {start_line}-{end_line}.\n"
-            f"File content after replacement:\n{preview}"
+            return_message +
+            f"File content after replacement:\n{edit_preview}"
         )
 
     @tool
@@ -567,15 +654,22 @@ class ViCaTools:
                 f"Error when inserting lines: {result['output']}"
             )
 
-        # Create preview of edit
+        return_message = (f"Line insertion command completed for {path}, "
+                          f"line {line_number}.\n")
+
+        # Append warning in case of basic syntax errors in path
+        if path.endswith(".py"):
+            syntax_warning, syntax_error = self._syntax_warning(path)
+            if syntax_error:
+                return return_message + syntax_warning
+
         # Adjust end_line based on replacement length
         end_line = line_number + new_text.count("\n")
-        preview = self._get_edit_preview(path, line_number, end_line)
-
+        # Append preview of edit if no syntax error
+        edit_preview = self._get_edit_preview(path, line_number, end_line)
         return (
-            f"Line insertion command completed for {path}, "
-            f"line {line_number}.\n"
-            f"File content after replacement:\n{preview}"
+            return_message +
+            f"File content after line insertion:\n{edit_preview}"
         )
 
     @tool
@@ -630,13 +724,20 @@ class ViCaTools:
                 f"Error when removing lines: {result['output']}"
             )
 
-        # Create preview of edit
-        preview = self._get_edit_preview(path, start_line, start_line)
+        return_message = (f"Line removal command completed for {path}, "
+                          f"lines {start_line}-{end_line}.\n")
 
+        # Add warning in case of basic syntax errors in path
+        if path.endswith(".py"):
+            syntax_warning, syntax_error = self._syntax_warning(path)
+            if syntax_error:
+                return return_message + syntax_warning
+
+        # Append preview of edit if no syntax error
+        edit_preview = self._get_edit_preview(path, start_line, start_line)
         return (
-            f"Line removal command completed for {path}, "
-            f"lines {start_line}-{end_line}.\n"
-            f"File content after replacement:\n{preview}"
+            return_message +
+            f"File content after line removal:\n{edit_preview}"
         )
 
     @tool
