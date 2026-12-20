@@ -36,16 +36,17 @@ Notes:
 """
 
 
-
-# TODO: Move char limits config (or remove this comment if not necessary)
-MAX_OUTPUT_CHARS = 2000
-
-
 class ViCaTools:
-    def __init__(self, env: Environment):
+    def __init__(self, env: DockerEnvironment,
+                 use_repetition_guard: bool,
+                 use_syntax_guard: bool,
+                 max_output_chars: int):
         self.env = env
         self.test_command_key = REPO_TEST_COMMAND_KEYS[env.repo]
         self.test_command = TEST_COMMAND_VALUES[self.test_command_key]
+        self.use_repetition_guard = use_repetition_guard
+        self.use_syntax_guard = use_syntax_guard
+        self.max_output_chars = max_output_chars
 
     def _read_file(
         self,
@@ -92,13 +93,13 @@ class ViCaTools:
         )
 
         # Truncate long read outputs and prepend a warning message.
-        if len(output) > MAX_OUTPUT_CHARS:
-            truncated_output = output[:MAX_OUTPUT_CHARS]
+        if len(output) > self.max_output_chars:
+            truncated_output = output[:self.max_output_chars]
             output = (
                 f"<warning>File read output truncated. Specify a smaller line "
                 f"range, or continue reading by increasing both start_line and "
                 f"end_line. Use search_text to locate lines containing "
-                f"specific text. Showing the first {MAX_OUTPUT_CHARS} "
+                f"specific text. Showing the first {self.max_output_chars} "
                 f"characters, starting from line {start_line}.</warning>\n"
                 f"{truncated_output}"
             )
@@ -272,13 +273,13 @@ class ViCaTools:
             )
 
         # Truncate long search results and prepend a warning message.
-        if len(result['output']) > MAX_OUTPUT_CHARS:
+        if len(result['output']) > self.max_output_chars:
             result['output'] = (
                 f"<warning>Search results truncated. Use a more specific "
                 f"search pattern, restrict the search path, or reduce the "
                 f"number of surrounding lines. Showing the first "
-                f"{MAX_OUTPUT_CHARS} characters.</warning>\n"
-                f"{result['output'][:MAX_OUTPUT_CHARS]}"
+                f"{self.max_output_chars} characters.</warning>\n"
+                f"{result['output'][:self.max_output_chars]}"
             )
 
         return result['output']
@@ -836,7 +837,12 @@ class ViCaTools:
         return "Request logged. Continue using the available tools."
 
 
-def create_mcp_server(env: Environment) -> FastMCP:
+def create_mcp_server(
+        env: DockerEnvironment,
+        use_repetition_guard: bool,
+        use_syntax_guard: bool,
+        max_output_chars: int
+) -> FastMCP:
     """Create an MCP server with a set of specified tools.
 
     Returns:
@@ -844,7 +850,8 @@ def create_mcp_server(env: Environment) -> FastMCP:
     """
     mcp = FastMCP("ViCa MCP Server")
 
-    tools = ViCaTools(env)
+    tools = ViCaTools(env, use_repetition_guard,
+                      use_syntax_guard, max_output_chars)
     mcp.add_tool(tools.list_directory)
     mcp.add_tool(tools.find_files)
     mcp.add_tool(tools.search_text)
@@ -860,6 +867,6 @@ def create_mcp_server(env: Environment) -> FastMCP:
     mcp.add_tool(tools.run_tests)
     mcp.add_tool(tools.check_git_diff)
     mcp.add_tool(tools.submit_patch)
-    mcp.add_tool(tools.request_tool)
+    # mcp.add_tool(tools.request_tool)
 
     return mcp
