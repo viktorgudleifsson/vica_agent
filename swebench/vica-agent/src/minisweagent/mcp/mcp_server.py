@@ -489,7 +489,7 @@ class ViCaTools:
                           f"line {line_number}.\n")
 
         # Append warning in case of basic syntax errors in path
-        if path.endswith(".py"):
+        if self.use_syntax_guard and path.endswith(".py"):
             syntax_warning, syntax_error = self._syntax_warning(path)
             if syntax_error:
                 return return_message + syntax_warning
@@ -571,7 +571,7 @@ class ViCaTools:
                           f"lines {start_line}-{end_line}.\n")
 
         # Append warning in case of basic syntax errors in path
-        if path.endswith(".py"):
+        if self.use_syntax_guard and path.endswith(".py"):
             syntax_warning, syntax_error = self._syntax_warning(path)
             if syntax_error:
                 return return_message + syntax_warning
@@ -658,7 +658,7 @@ class ViCaTools:
                           f"line {line_number}.\n")
 
         # Append warning in case of basic syntax errors in path
-        if path.endswith(".py"):
+        if self.use_syntax_guard and path.endswith(".py"):
             syntax_warning, syntax_error = self._syntax_warning(path)
             if syntax_error:
                 return return_message + syntax_warning
@@ -728,7 +728,7 @@ class ViCaTools:
                           f"lines {start_line}-{end_line}.\n")
 
         # Add warning in case of basic syntax errors in path
-        if path.endswith(".py"):
+        if self.use_syntax_guard and path.endswith(".py"):
             syntax_warning, syntax_error = self._syntax_warning(path)
             if syntax_error:
                 return return_message + syntax_warning
