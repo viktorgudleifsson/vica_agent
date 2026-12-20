@@ -62,12 +62,13 @@ class DefaultAgent:
         self.mcp_server = create_mcp_server(
             self.env,
             use_repetition_guard = self.config.use_repetition_guard,
-            use_syntax_guard=self.config.use_syntax_guard,
-            max_output_chars=self.config.max_output_chars,
+            use_syntax_guard = self.config.use_syntax_guard,
+            max_output_chars = self.config.max_output_chars,
         )
         self.mcp_client = create_mcp_client(self.mcp_server)
         self.mcp_tools = asyncio.run(discover_tools(self.mcp_client))
         self.tools = mcp_tools_to_openai(self.mcp_tools)
+        self.action_history = []
 
         """
         ViCa MCP logger.
@@ -87,6 +88,41 @@ class DefaultAgent:
         logger.addHandler(handler)
         logger.propagate = False
         ###
+
+    # ViCa edit
+    # Compare most recent actions and return a warning message for repeated
+    # tool calls.
+    def _repetition_warning(self) -> str | None:
+
+        # Detect repeated tool calls
+        if (
+            len(self.action_history) >= 2
+            and self.action_history[-1] == self.action_history[-2]
+        ):
+            return (
+                "\n<CRITICAL WARNING>"
+                "You have used identical tool calls twice in a row without "
+                "making progress. "
+                "Stop repeating these calls and try a different approach to "
+                "achieve your current goal."
+                "</CRITICAL WARNING>\n"
+            )
+
+        # Detect alternating repeated tool calls
+        if (
+            len(self.action_history) >= 4
+            and self.action_history[-2:] == self.action_history[-4:-2]
+        ):
+            return (
+                "\n<CRITICAL WARNING>"
+                "You are alternating between identical tool calls without "
+                "making progress. "
+                "Stop repeating these calls and try a different approach to "
+                "achieve your current goal."
+                "</CRITICAL WARNING>\n"
+            )
+
+        return None
 
     def get_template_vars(self, **kwargs) -> dict:
         return recursive_merge(
@@ -195,6 +231,7 @@ class DefaultAgent:
     # ViCa edit
     # Change to call Docker env via MCP client and server.
     # Add submission detection and raising 'Submitted'.
+    # Add logic for warning the agent on repeat tool calls.
     def execute_actions(self, message: dict) -> list[dict]:
         """Execute actions in message, add observation messages, return them."""
         actions = message.get("extra", {}).get("actions", [])
@@ -203,8 +240,39 @@ class DefaultAgent:
             execute_mcp_actions(self.mcp_client, actions)
         )
 
-        # Handle raising 'Submitted' exception (moved from 'environments/docker.py') when receiving an
-        # output from 'submit_patch' tool.
+        # ViCa edit
+        # Repetition guard
+        if self.config.use_repetition_guard:
+            # Only check for repetition warning if no syntax error warning in
+            # last output
+            show_warning = (
+                bool(outputs)
+                and "<WARNING>The edited file contains a syntax error."
+                not in outputs[-1]["output"]
+            )
+
+            repetition_warning = None
+
+            for action in actions:
+                # Track actions if repetition guard is enabled
+                self.action_history.append({
+                    "name": action["name"],
+                    "arguments": action["arguments"],
+                })
+
+                if show_warning:
+                    # Check action history for repeated tool calls
+                    warning = self._repetition_warning()
+
+                    if warning:
+                        repetition_warning = warning
+
+            # If repetition warning, append to the last output
+            if repetition_warning:
+                outputs[-1]["output"] += repetition_warning
+
+       # Handle raising 'Submitted' exception (moved from 'environments/docker.py') when receiving an
+       # output from 'submit_patch' tool.
         for action, output in zip(actions, outputs):
             if action["name"] == "submit_patch" and output["returncode"] == 0:
                 submission = output["output"]
