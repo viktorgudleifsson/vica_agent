@@ -38,6 +38,10 @@ class AgentConfig(BaseModel):
     """Exit after this many format errors in a row (0 = no limit)."""
     output_path: Path | None = None
     """Save the trajectory to this path."""
+    # ViCa edit
+    # Default value, overriden by yaml config
+    max_output_chars: int = 4000
+    """Maximum number of characters retained in MCP tool output."""
 
 
 class DefaultAgent:
@@ -55,7 +59,12 @@ class DefaultAgent:
         self._start_time = time.time()
 
         ### ViCa MCP ###
-        self.mcp_server = create_mcp_server(self.env)
+        self.mcp_server = create_mcp_server(
+            self.env,
+            use_repetition_guard = self.config.use_repetition_guard,
+            use_syntax_guard=self.config.use_syntax_guard,
+            max_output_chars=self.config.max_output_chars,
+        )
         self.mcp_client = create_mcp_client(self.mcp_server)
         self.mcp_tools = asyncio.run(discover_tools(self.mcp_client))
         self.tools = mcp_tools_to_openai(self.mcp_tools)
