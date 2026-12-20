@@ -5,6 +5,9 @@ from fastmcp.exceptions import ToolError
 from minisweagent import Environment
 
 from shlex import quote
+from textwrap import dedent
+
+from .test_commands import REPO_TEST_COMMAND_KEYS, TEST_COMMAND_VALUES
 
 """
 FastMCP reference: https://gofastmcp.com/
@@ -30,59 +33,7 @@ Notes:
       command.
 
 """
-# Repo-specific test command source:
-# https://github.com/SWE-bench/SWE-bench/blob/v4.1.0/swebench/harness/constants/python.py
-# The COMMAND/KEY dict structure follows the structure in the linked file.
-# TODO: Move to config or constants file.
-REPO_TEST_COMMAND_KEYS = {
-    # dev set
-    "marshmallow-code/marshmallow": "TEST_PYTEST",
-    "pvlib/pvlib-python": "TEST_PYTEST",
-    "pydicom/pydicom": "TEST_PYTEST",
-    "pylint-dev/astroid": "TEST_PYTEST",
-    "pyvista/pyvista": "TEST_PYTEST",
-    "sqlfluff/sqlfluff": "TEST_PYTEST",
-    # test set
-    "astropy/astropy": "TEST_PYTEST",
-    "django/django": "TEST_DJANGO",
-    "matplotlib/matplotlib": "TEST_PYTEST",
-    "mwaskom/seaborn": "TEST_SEABORN",
-    "pallets/flask": "TEST_PYTEST",
-    "psf/requests": "TEST_PYTEST",
-    "pydata/xarray": "TEST_PYTEST",
-    "pylint-dev/pylint": "TEST_PYTEST",
-    "pytest-dev/pytest": "TEST_PYTEST",
-    "scikit-learn/scikit-learn": "TEST_PYTEST",
-    "sphinx-doc/sphinx": "TEST_SPHINX",
-    "sympy/sympy": "TEST_SYMPY"
-}
-# Old
-# TEST_COMMAND_VALUES = {
-#     "TEST_PYTEST": "pytest -q --tb=short -rf --disable-warnings",
-#     "TEST_DJANGO": "./tests/runtests.py --verbosity 2 --settings=test_sqlite --parallel 1",
-#     "TEST_SEABORN": "pytest --no-header -rA",
-#     "TEST_SPHINX": "tox --current-env -epy39 -v --",
-#     "TEST_SYMPY": (
-#         "PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' "
-#         "bin/test -C --verbose"
-#     )
-# }
-# Adjusted for reduced output
-TEST_COMMAND_VALUES = {
-    "TEST_PYTEST": "pytest -q --tb=short -rf --disable-warnings",
-    "TEST_DJANGO": (
-        "./tests/runtests.py --verbosity 1 --settings=test_sqlite"
-        "--parallel 1"
-    ),
-    "TEST_SEABORN": "pytest --no-header -q --tb=short -rf --disable-warnings",
-    "TEST_SPHINX": (
-        "tox --current-env -epy39 -- -q --tb=short -rf --disable-warnings"
-    ),
-    "TEST_SYMPY": (
-        "PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' "
-        "bin/test -C --tb=short"
-    )
-}
+
 
 
 # TODO: Move char limits config (or remove this comment if not necessary)
