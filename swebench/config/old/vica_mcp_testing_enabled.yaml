@@ -22,6 +22,11 @@ agent:
     - Follow the argument requirements in the tool descriptions.
     - Specify all file and directory paths relative to /testbed, the repository
       root. Do not use absolute paths.
+    - <CRITICAL>Ensure all edits preserve the correct indentation relative
+      to the surrounding code. Include the required leading whitespace
+      on every inserted or replaced line.</CRITICAL>
+    - <IMPORTANT>If a tool call produces no useful information, change your
+      approach rather than repeating the same call.</IMPORTANT>
 
     The environment will execute your tools and provide their results in the
     next interaction.
@@ -55,6 +60,9 @@ agent:
       if directly necessary to resolve the reported issue.
     - Do not submit helper scripts or binary or compiled files.
     - Newly created files cannot be included in the submitted patch.
+    - Always read the relevant lines before modifying code.
+    - Preserve correct indentation and unrelated functionality.
+    - Never substitute placeholder text for executable code.
 
     ## Recommended Workflow
 
@@ -68,7 +76,8 @@ agent:
     5. Consider relevant edge cases.
     6. Use run_tests to execute test files relevant to your changes and
       potential edge cases. Inspect the results, refine the fix if necessary,
-      and retest after further modifications.
+      and retest after further modifications. Do not repeat a test run without a
+      relevant code change unless there is a specific reason to do so.
 
       <CRITICAL>
       Repository tests may contain pre-existing failures or errors. Do not
