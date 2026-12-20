@@ -860,20 +860,6 @@ class ViCaTools:
             f"<test_output>\n{output}\n</test_output>"
         )
 
-    # TODO:
-    # DONE find_files    (find)
-    # DONE read_file     (cat, sed -n, head, tail)
-    # DONE create_file   (touch, echo >, cat >)
-    # DONE delete_file   (rm)
-    # DONE replace_text  (sed -i, awk)
-    # DONEcheck_diff    (git diff)
-    # DONE run_tests     (pytest, else repo dependent)
-
-    # (copy_file)     (cp)
-    # (move_file)     (mv)
-    # (create_dir)  (mkdir)
-    # (view_diff)   (git diff)
-
     @tool
     def submit_patch(self, paths: list[str]) -> str:
         """Submit target repository changes as the final patch.
