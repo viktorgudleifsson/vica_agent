@@ -19,6 +19,7 @@ SPLIT=dev
 SUBSET=lite
 SIZE=7B
 CONFIG=vica_base
+OUTPUT_DIR=""
 
 HELP_MSG="
 Usage:
@@ -29,6 +30,7 @@ $0
     --slice SLICE (Slice the dataset)
     --workers WORKERS (Amount of workers)
     --config CONFIG (Configuration to use [default: vica_base])
+    --output OUTPUT_DIR (Custom output directory [default: timestamp-based])
     \n"
 
 while [[ $# -gt 0 ]]; do
@@ -57,12 +59,16 @@ while [[ $# -gt 0 ]]; do
             CONFIG="$2"
             shift 2
             ;;
+        --output)
+            OUTPUT_DIR="$2"
+            shift 2
+            ;;
         -h|--help)
             printf "$HELP_MSG"
             exit 0
             ;;
         *)
-            printf "Unknown argument: $1\n"
+            printf "Unknown argument: %s\n" "$1"
             printf "$HELP_MSG"
             exit 1
             ;;
@@ -93,7 +99,17 @@ case "$SIZE" in
         ;;
 esac
 
-OUTPUT_DIR="$SWEBENCH_PATH/results/${MODEL_NAME//./_}/output_$(date +%Y%m%d_%H%M)"
+if [[ -z "$OUTPUT_DIR" ]]; then
+    OUTPUT_DIR="$SWEBENCH_PATH/results/${MODEL_NAME//./_}/output_$(date +%Y%m%d_%H%M)"
+fi
+
+OUTPUT_DIR="$(realpath -m "$OUTPUT_DIR")"
+
+if [[ "$OUTPUT_DIR" == "$SWEBENCH_PATH/results/latest_output" ||
+      "$OUTPUT_DIR" == "$SWEBENCH_PATH/results/latest_output/"* ]]; then
+    printf "Cannot use latest_output as the output directory.\n" >&2
+    exit 1
+fi
 
 
 printf "\nRunning %s
