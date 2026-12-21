@@ -39,13 +39,11 @@ Notes:
 
 class ViCaTools:
     def __init__(self, env: DockerEnvironment,
-                 use_repetition_guard: bool,
                  use_syntax_guard: bool,
                  max_output_chars: int):
         self.env = env
         self.test_command_key = REPO_TEST_COMMAND_KEYS[env.repo]
         self.test_command = TEST_COMMAND_VALUES[self.test_command_key]
-        self.use_repetition_guard = use_repetition_guard
         self.use_syntax_guard = use_syntax_guard
         self.max_output_chars = max_output_chars
 
@@ -926,7 +924,6 @@ class ViCaTools:
 
 def create_mcp_server(
         env: DockerEnvironment,
-        use_repetition_guard: bool,
         use_syntax_guard: bool,
         max_output_chars: int
 ) -> FastMCP:
@@ -937,8 +934,7 @@ def create_mcp_server(
     """
     mcp = FastMCP("ViCa MCP Server")
 
-    tools = ViCaTools(env, use_repetition_guard,
-                      use_syntax_guard, max_output_chars)
+    tools = ViCaTools(env, use_syntax_guard, max_output_chars)
     mcp.add_tool(tools.list_directory)
     mcp.add_tool(tools.find_files)
     mcp.add_tool(tools.search_text)
