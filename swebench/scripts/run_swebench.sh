@@ -18,8 +18,7 @@ SLICE=0:
 SPLIT=dev
 SUBSET=lite
 SIZE=7B
-PROMPT=swebench
-
+CONFIG=vica_base
 
 HELP_MSG="
 Usage:
@@ -29,7 +28,7 @@ $0
     --split SPLIT (dev: for development set, test: for full set [default:dev])
     --slice SLICE (Slice the dataset)
     --workers WORKERS (Amount of workers)
-    --prompt PROMPT (What prompt configuration to use)
+    --config CONFIG (Configuration to use [default: vica_base])
     \n"
 
 while [[ $# -gt 0 ]]; do
@@ -54,8 +53,8 @@ while [[ $# -gt 0 ]]; do
             SIZE="$2"
             shift 2
             ;;
-        --prompt)
-            PROMPT="$2"
+        --config)
+            CONFIG="$2"
             shift 2
             ;;
         -h|--help)
@@ -70,14 +69,12 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-case "$PROMPT" in
-    swebench) PROMPT_CONFIG=$SWEBENCH_PATH/$PROMPT_FOLDER/swebench.yaml;;
-    hermes_custom)  PROMPT_CONFIG=$SWEBENCH_PATH/$PROMPT_FOLDER/swebench_hermes_custom.yaml ;;
-    *) 
-        echo "Prompt configuration does not exist!"
-        exit 1
-        ;;
-esac
+CONFIG_PATH="$SWEBENCH_PATH/config/$CONFIG.yaml"
+
+if [[ ! -f "$CONFIG_PATH" ]]; then
+    printf "Configuration does not exist: %s\n" "$CONFIG_PATH" >&2
+    exit 1
+fi
 
 
 case "$SIZE" in
@@ -99,28 +96,35 @@ esac
 OUTPUT_DIR="$SWEBENCH_PATH/results/${MODEL_NAME//./_}/output_$(date +%Y%m%d_%H%M)"
 
 
-printf "
-\nRunning $MODEL_NAME
+printf "\nRunning %s
 With these settings:
---subset $SUBSET 
---split $SPLIT 
---config $PROMPT_CONFIG 
---model "$MODEL_PROVIDER/$MODEL_NAME" 
---workers $WORKERS 
---slice $SLICE 
---environment-class "$ENVIRONMENT_CLASS" 
---output $OUTPUT_DIR
-\n"
+--subset %s
+--split %s
+--config %s
+--model %s
+--workers %s
+--slice %s
+--environment-class %s
+--output %s\n\n" \
+    "$MODEL_NAME" \
+    "$SUBSET" \
+    "$SPLIT" \
+    "$CONFIG_PATH" \
+    "$MODEL_PROVIDER/$MODEL_NAME" \
+    "$WORKERS" \
+    "$SLICE" \
+    "$ENVIRONMENT_CLASS" \
+    "$OUTPUT_DIR"
 
 "$SWEBENCH_PATH/$SWEBENCH_VENV_NAME/bin/vica-extra" swebench \
-    --subset $SUBSET \
-    --split $SPLIT \
-    --config $PROMPT_CONFIG \
+    --subset "$SUBSET" \
+    --split "$SPLIT" \
+    --config "$CONFIG_PATH" \
     --model "$MODEL_PROVIDER/$MODEL_NAME" \
-    --workers $WORKERS \
-    --slice $SLICE \
+    --workers "$WORKERS" \
+    --slice "$SLICE" \
     --environment-class "$ENVIRONMENT_CLASS" \
-    --output $OUTPUT_DIR
+    --output "$OUTPUT_DIR"
 
 rm -rf ./results/latest_output
-cp -r $OUTPUT_DIR ./results/latest_output
+cp -r "$OUTPUT_DIR" ./results/latest_output
