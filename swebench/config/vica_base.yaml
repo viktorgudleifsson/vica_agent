@@ -100,7 +100,7 @@ agent:
     You CANNOT continue working after submission.
     </CRITICAL>
     </instructions>
-  step_limit: 30
+  step_limit: 20
   cost_limit: 0.
   max_consecutive_format_errors: 5
   # ViCa MCP settings
