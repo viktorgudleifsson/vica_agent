@@ -21,6 +21,16 @@ chmod +x setup_swebench.sh
 --workers WORKERS (Amount of workers) [default: 1]
 --prompt PROMPT (What prompt configuration to use) [default: swebench]
 ```
+Example usage (executed from `/swebench`):
+```
+bash scripts/run_swebench.sh \
+    --size 14B \
+    --subset lite \
+    --split dev \
+    --slice 0:5 \
+    --workers 1 \
+    --config vica_base
+```
 
 ### eval_swebench
 `eval_swebench.sh` evaluates benchmark predictions, the following flags can be used:
