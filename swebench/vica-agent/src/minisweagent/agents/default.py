@@ -65,8 +65,8 @@ class DefaultAgent:
         ### ViCa MCP ###
         self.mcp_server = create_mcp_server(
             self.env,
-            use_syntax_guard = self.config.use_syntax_guard,
-            max_output_chars = self.config.max_output_chars,
+            use_syntax_guard=self.config.use_syntax_guard,
+            max_output_chars=self.config.max_output_chars,
         )
         self.mcp_client = create_mcp_client(self.mcp_server)
         self.mcp_tools = asyncio.run(discover_tools(self.mcp_client))
@@ -96,34 +96,30 @@ class DefaultAgent:
     # Compare most recent actions and return a warning message for repeated
     # tool calls.
     def _repetition_warning(self) -> str | None:
-
-        # Detect repeated tool calls
-        if (
-            len(self.action_history) >= 2
-            and self.action_history[-1] == self.action_history[-2]
-        ):
-            return (
-                "\n<CRITICAL WARNING>"
-                "You have used identical tool calls twice in a row without "
-                "making progress. "
-                "Stop repeating these calls and try a different approach to "
-                "achieve your current goal."
-                "</CRITICAL WARNING>\n"
-            )
-
-        # Detect alternating repeated tool calls
-        if (
-            len(self.action_history) >= 4
-            and self.action_history[-2:] == self.action_history[-4:-2]
-        ):
-            return (
-                "\n<CRITICAL WARNING>"
-                "You are alternating between identical tool calls without "
-                "making progress. "
-                "Stop repeating these calls and try a different approach to "
-                "achieve your current goal."
-                "</CRITICAL WARNING>\n"
-            )
+        # Detect repeated sequences of one to four tool calls
+        for seq_len in range(1, 5):
+            if (
+                len(self.action_history) >= seq_len * 2
+                and self.action_history[-seq_len:] == self.action_history[-seq_len * 2:-seq_len]
+            ):
+                if seq_len == 1:
+                    return (
+                        "\n<CRITICAL WARNING>"
+                        "You have used identical tool calls twice in a row without "
+                        "making progress. "
+                        "Stop repeating these calls and try a different approach to "
+                        "achieve your current goal."
+                        "</CRITICAL WARNING>\n"
+                    )
+                else:
+                    return (
+                        "\n<CRITICAL WARNING>"
+                        "You are repeating a sequence of identical tool calls "
+                        "without making progress. "
+                        "Stop repeating these calls and try a different approach to "
+                        "achieve your current goal."
+                        "</CRITICAL WARNING>\n"
+                    )
 
         return None
 
@@ -168,8 +164,10 @@ class DefaultAgent:
         self.extra_template_vars |= {"task": task, **kwargs}
         self.messages = []
         self.add_messages(
-            self.model.format_message(role="system", content=self._render_template(self.config.system_template)),
-            self.model.format_message(role="user", content=self._render_template(self.config.instance_template)),
+            self.model.format_message(
+                role="system", content=self._render_template(self.config.system_template)),
+            self.model.format_message(
+                role="user", content=self._render_template(self.config.instance_template)),
         )
         while True:
             try:
