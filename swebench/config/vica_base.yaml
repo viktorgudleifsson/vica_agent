@@ -199,3 +199,8 @@ model:
     # With 'drop_params: false', raises errors for params not supported by model
     # (Note: this is for the model, and does not affect tool calling)
     drop_params: false
+    # Limit maximum model output per turn. This combats the cases where the
+    # model is stuck looping without ever returning output. 2048 tokens is a
+    # generous limit, as very few runs of the dev set ever go past 1000 tokens
+    # generated in a turn.
+    max_tokens: 2048
