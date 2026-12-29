@@ -3,6 +3,11 @@ set -eu
 
 # This script rebuilds Docker images for affected pyvista task instances
 # with missing system dependencies required by VTK.
+#
+# Install Xvfb and Mesa to support headless software rendering.
+# Use the system C++ runtime when rendering to avoid incompatibilities
+# between Conda's C++ runtime and Mesa.
+# Pin VTK to 9.2.6 to retain compatibility with older PyVista versions.
 
 # ### USAGE (Ubuntu) ###
 # `bash fix_pyvista_dependencies.sh`.
@@ -32,13 +37,22 @@ for id in 4315; do
     docker pull "$image"
 
     if [ "$mode" = fix ]; then
-        printf 'Installing [libgl1, libxrender1] for pyvista-%s\n' "$id"
+        printf 'Installing [libgl1, libxrender1, xvfb, xauth, libgl1-mesa-dri, VTK 9.2.6] for pyvista-%s\n' "$id"
+
         docker build -t "$image" - <<EOF
 FROM $image
+
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends libgl1 libxrender1 && \
+    apt-get install -y --no-install-recommends \
+        libgl1 libxrender1 xvfb xauth libgl1-mesa-dri && \
     rm -rf /var/lib/apt/lists/*
-RUN /opt/miniconda3/envs/testbed/bin/python -c "import pyvista; print(pyvista.__version__)"
+
+RUN /opt/miniconda3/envs/testbed/bin/python -m pip install \
+    --no-cache-dir --no-deps "vtk==9.2.6"
+
+RUN LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a \
+    env LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6 \
+    /opt/miniconda3/envs/testbed/bin/python -c "import pyvista, vtk; assert vtk.vtkVersion.GetVTKVersion() == '9.2.6'; p = pyvista.Plotter(off_screen=True); p.add_mesh(pyvista.Sphere()); p.show()"
 EOF
     fi
 done

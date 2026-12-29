@@ -13,7 +13,7 @@ REPO_TEST_COMMAND_KEYS = {
     "pvlib/pvlib-python": "TEST_PYTEST",
     "pydicom/pydicom": "TEST_PYTEST",
     "pylint-dev/astroid": "TEST_PYTEST",
-    "pyvista/pyvista": "TEST_PYTEST",
+    "pyvista/pyvista": "TEST_PYVISTA",
     "sqlfluff/sqlfluff": "TEST_SQLFLUFF",
     # test set
     "astropy/astropy": "TEST_PYTEST",
@@ -35,6 +35,11 @@ TEST_COMMAND_VALUES = {
     "TEST_DJANGO": (
         "./tests/runtests.py --verbosity 1 --settings=test_sqlite"
         "--parallel 1"
+    ),
+    "TEST_PYVISTA": (
+        "LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "
+        "env LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6 "
+        "pytest -q --tb=short -rf --disable-warnings"
     ),
     "TEST_SEABORN": "pytest --no-header -q --tb=short -rf --disable-warnings",
     "TEST_SPHINX": (
