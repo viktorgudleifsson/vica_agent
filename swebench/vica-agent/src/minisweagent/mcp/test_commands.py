@@ -14,7 +14,7 @@ REPO_TEST_COMMAND_KEYS = {
     "pydicom/pydicom": "TEST_PYTEST",
     "pylint-dev/astroid": "TEST_PYTEST",
     "pyvista/pyvista": "TEST_PYTEST",
-    "sqlfluff/sqlfluff": "TEST_PYTEST",
+    "sqlfluff/sqlfluff": "TEST_SQLFLUFF",
     # test set
     "astropy/astropy": "TEST_PYTEST",
     "django/django": "TEST_DJANGO",
@@ -39,6 +39,11 @@ TEST_COMMAND_VALUES = {
     "TEST_SEABORN": "pytest --no-header -q --tb=short -rf --disable-warnings",
     "TEST_SPHINX": (
         "tox --current-env -epy39 -- -q --tb=short -rf --disable-warnings"
+    ),
+    "TEST_SQLFLUFF": (
+        "pytest -q --tb=short -rf --disable-warnings "
+        "-o verbosity_assertions=2 -m 'not dbt' "
+        "--ignore=plugins/sqlfluff-templater-dbt"
     ),
     "TEST_SYMPY": (
         "PYTHONWARNINGS='ignore::UserWarning,ignore::SyntaxWarning' "
