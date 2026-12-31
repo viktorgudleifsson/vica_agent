@@ -119,6 +119,35 @@ class ViCaTools:
             end_line + 2
         )
 
+    def _validate_path(self, path: str, flag: str) -> None:
+        """Verify that the path points to an existing file or directory.
+
+        Use flags to specify if target path is a file, directory or either.
+
+        Raises ToolError if path is incorrect.
+
+        Args:
+            path: The path to the file or directory.
+            flag: Specifies whether the path must be a file ('-f'),
+                directory ('-d'), or any existing path ('-e').
+        """
+        errors = {
+            "-f": "File does not exist or is not a regular file",
+            "-d": "Directory does not exist or is not a directory",
+            "-e": "Path does not exist",
+        }
+
+        if flag not in errors:
+            raise ValueError(f"Invalid flag: {flag}")
+
+        if self.env.execute({
+            "command": f"test {flag} {quote(path)}"
+        })["returncode"] != 0:
+            raise ToolError(
+                f"{errors[flag]}: {path}. "
+                "Use find_files or list_directory to locate the correct path."
+            )
+
     def _syntax_warning(self, path) -> tuple[str | None, bool]:
         """Internal method using Python's `compile()` function to generate a
         warning message on basic syntax errors. Call at the end of an editing
@@ -200,6 +229,8 @@ class ViCaTools:
         Returns:
             Contents of target directory.
         """
+        self._validate_path(path, "-d")
+
         result = self.env.execute({
             "command": f"ls -la -- {quote(path)}"
         })
@@ -233,6 +264,8 @@ class ViCaTools:
         Returns:
             Search results.
         """
+        self._validate_path(path, "-d")
+
         search_pattern = pattern
 
         # Optionally escape special characters in search pattern.
@@ -306,6 +339,10 @@ class ViCaTools:
         # Normalize Windows-style path separators
         path = path.replace("\\", "/")
 
+        # Validate path for both files and dirs if recursive flag is active,
+        # else files only.
+        self._validate_path(path, "-e" if recursive else "-f")
+
         command = "grep -"
         # Build grep arguments, booleans first
         if recursive:
@@ -372,6 +409,8 @@ class ViCaTools:
             end_line: The last line to read. If unspecified, will read from
                 start line to end of file.
         """
+        self._validate_path(path, "-f")
+
         return self._read_file(path, start_line, end_line)
 
     @tool
@@ -405,12 +444,14 @@ class ViCaTools:
         """Remove file at the specified path.
 
         Args:
-            path: Path to file to remove.
+            path: Path to existing file to remove.
 
         Returns:
             Confirmation of successful file removal.
 
         """
+        self._validate_path(path, "-f")
+
         result = self.env.execute({
             "command": f"rm -- {quote(path)}"
         })
@@ -444,8 +485,11 @@ class ViCaTools:
         Returns:
             Result of the text replacement operation.
         """
+        self._validate_path(path, "-f")
+
         if line_number < 1:
             raise ToolError("Line numbering starts at 1.")
+
         if not old_text:
             raise ToolError("Text to replace must not be empty.")
         if "\n" in old_text or "\n" in new_text:
@@ -507,10 +551,10 @@ class ViCaTools:
         end_line: int,
         new_text: str
     ) -> str:
-        """Replace lines of text in a file.
+        """Replace lines of text in an already existing file.
 
         Args:
-            path: Path to the file to edit.
+            path: Path to the existing file to edit.
             start_line: First line to replace (1-based).
             end_line: Last line to replace (inclusive).
             new_text: Non-empty literal replacement text.
@@ -519,6 +563,8 @@ class ViCaTools:
         Returns:
             Result of the line replacement operation.
         """
+        self._validate_path(path, "-f")
+
         if start_line < 1:
             raise ToolError("Line numbering starts at 1.")
 
@@ -590,10 +636,10 @@ class ViCaTools:
         line_number: int,
         new_text: str
     ) -> str:
-        """Insert lines of text in a file.
+        """Insert lines of text in an already existing file.
 
         Args:
-            path: Path to the file to edit.
+            path: Path to the existing file to edit.
             line_number: Line number before which to insert text (1-based).
                 Specify the last line number plus one to append text.
             new_text: Non-empty literal text to insert. Can be single-line or
@@ -602,6 +648,8 @@ class ViCaTools:
         Returns:
             Result of the line insertion operation.
         """
+        self._validate_path(path, "-f")
+
         if line_number < 1:
             raise ToolError("Line numbering starts at 1.")
 
@@ -687,6 +735,7 @@ class ViCaTools:
         Returns:
             Result of the removal operation.
         """
+        self._validate_path(path, "-f")
 
         if start_line < 1:
             raise ToolError("Line numbering starts at 1.")
