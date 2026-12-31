@@ -80,16 +80,16 @@ class DefaultAgent:
 
         TODO: Remove ViCa logger code if no longer needed.
         """
-        logger = logging.getLogger("vica.mcp")
-        logger.setLevel(logging.INFO)
-        # logging.getLogger("vica.mcp").disabled = True
+        # logger = logging.getLogger("vica.mcp")
+        # logger.setLevel(logging.INFO)
+        # # logging.getLogger("vica.mcp").disabled = True
 
-        handler = logging.StreamHandler()
-        handler.setFormatter(logging.Formatter(
-            "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-        ))
-        logger.addHandler(handler)
-        logger.propagate = False
+        # handler = logging.StreamHandler()
+        # handler.setFormatter(logging.Formatter(
+        #     "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+        # ))
+        # logger.addHandler(handler)
+        # logger.propagate = False
         ###
 
     # ViCa edit
