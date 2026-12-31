@@ -104,7 +104,7 @@ agent:
   cost_limit: 0.
   max_consecutive_format_errors: 5
   # ViCa MCP settings
-  use_repetition_guard: false
+  use_repetition_guard: true
   use_syntax_guard: true
   max_output_chars: 2000
 
