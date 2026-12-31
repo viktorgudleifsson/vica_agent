@@ -16,7 +16,7 @@ REPO_TEST_COMMAND_KEYS = {
     "pyvista/pyvista": "TEST_PYVISTA",
     "sqlfluff/sqlfluff": "TEST_SQLFLUFF",
     # test set
-    "astropy/astropy": "TEST_PYTEST",
+    "astropy/astropy": "TEST_ASTROPY",
     "django/django": "TEST_DJANGO",
     "matplotlib/matplotlib": "TEST_PYTEST",
     "mwaskom/seaborn": "TEST_SEABORN",
@@ -32,8 +32,12 @@ REPO_TEST_COMMAND_KEYS = {
 
 TEST_COMMAND_VALUES = {
     "TEST_PYTEST": "pytest -q --tb=short -rf --disable-warnings",
+    "TEST_ASTROPY": (
+        "/usr/local/bin/vica-astropy-pytest "
+        "-q --tb=short -rf --disable-warnings"
+    ),
     "TEST_DJANGO": (
-        "./tests/runtests.py --verbosity 1 --settings=test_sqlite"
+        "./tests/runtests.py --verbosity 1 --settings=test_sqlite "
         "--parallel 1"
     ),
     "TEST_PYVISTA": (
