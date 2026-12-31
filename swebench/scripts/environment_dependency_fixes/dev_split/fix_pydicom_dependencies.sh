@@ -19,7 +19,13 @@
 #   ./fix_pydicom_dependencies.sh           Apply corrections
 #   ./fix_pydicom_dependencies.sh --restore Restore original images
 
+# --fix (default) skips local images whose vica.fix.version label matches
+# fix_version. Missing, unlabeled or outdated images are pulled and repaired.
+# --restore always pulls the current published tags. No local backup is created.
 set -eu
+
+# Increment when changing the repair or test data preparation.
+fix_version="1"
 
 case "${1:-fix}" in
     fix|--fix)
@@ -125,6 +131,14 @@ fi
 for id in 1139 1256 1413 1694 901; do
     image="swebench/sweb.eval.x86_64.pydicom_1776_pydicom-$id:latest"
 
+    # Check before pulling, since a pull replaces the local tag.
+    if [ "$mode" = fix ] && installed_version=$(docker image inspect \
+        --format '{{index .Config.Labels "vica.fix.version"}}' "$image" 2>/dev/null) &&
+        [ "$installed_version" = "$fix_version" ]; then
+        printf '\nSkipping pydicom-%s (fix version %s already applied).\n' "$id" "$fix_version"
+        continue
+    fi
+
     echo "Pulling original image: $image"
     docker pull "$image"
 
@@ -142,7 +156,7 @@ for id in 1139 1256 1413 1694 901; do
             pytest_version="6.2.5"
             ;;
         901)
-            docker build -t "$image" - <<EOF
+            docker build --label "vica.fix.version=$fix_version" -t "$image" - <<EOF
 FROM $image
 
 ENV LC_ALL=C.utf8
@@ -153,7 +167,7 @@ EOF
             ;;
     esac
 
-    docker build -t "$image" -f - "$build_context" <<EOF
+    docker build --label "vica.fix.version=$fix_version" -t "$image" -f - "$build_context" <<EOF
 FROM $image
 
 RUN $python -m pip install --no-cache-dir \

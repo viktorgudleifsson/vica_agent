@@ -1,21 +1,19 @@
 #!/bin/sh
-set -eu
-
-# Pin NumPy to 1.23.5 to retain compatibility with deprecated NumPy
-# aliases used by older pvlib versions.
-#
+# Repair all five SWE-bench Lite pvlib dev images, retaining their tags.
+# Pin NumPy to 1.23.5 for deprecated aliases used by older pvlib versions.
+# Use pandas 1.5.3, Shapely < 2 and cftime 1.5.2.
 # Disable AVX-512 optimizations to avoid numerical precision errors
 # in angle-of-incidence calculations.
+# Usage: bash fix_pvlib_dependencies.sh [--fix|--restore]
+# Both modes also accept their names without leading dashes.
+# --fix (default) skips local images whose vica.fix.version label matches
+# fix_version. Missing, unlabeled or outdated images are pulled and repaired.
+# --restore always pulls the current published tags. No local backup is created.
+set -eu
 
-# ### USAGE (Ubuntu) ###
-# `bash fix_pvlib_dependencies.sh`.
-# (OR execute directly after updating permissions)
-#
-# Non-dashed args are accepted.
-# Accepted args: [fix (=default), --fix, restore, --restore].
+# Increment when changing the repair.
+fix_version="1"
 
-# Set mode, default is 'fix'.
-# Run with flag '--restore' to restore original pvlib images.
 case "${1:-fix}" in
     fix|--fix) mode=fix ;;
     restore|--restore) mode=restore ;;
@@ -32,7 +30,14 @@ esac
 for id in 1072 1154 1606 1707 1854; do
     image="swebench/sweb.eval.x86_64.pvlib_1776_pvlib-python-${id}:latest"
 
-    # Pull the original image, also ensuring repeated fixes start cleanly.
+    # Check before pulling, since a pull replaces the local tag.
+    if [ "$mode" = fix ] && installed_version=$(docker image inspect \
+        --format '{{index .Config.Labels "vica.fix.version"}}' "$image" 2>/dev/null) &&
+        [ "$installed_version" = "$fix_version" ]; then
+        printf '\nSkipping pvlib-%s (fix version %s already applied).\n' "$id" "$fix_version"
+        continue
+    fi
+
     printf '\nPulling original image for pvlib-%s\n' "$id"
     docker pull "$image"
 
@@ -40,7 +45,7 @@ for id in 1072 1154 1606 1707 1854; do
         numpy_version="1.23.5"
 
         printf 'Installing [NumPy %s, Pandas 1.5.3, shapely<2, cftime 1.5.2] for pvlib-%s\n' "$numpy_version" "$id"
-        docker build -t "$image" - <<EOF
+        docker build --label "vica.fix.version=$fix_version" -t "$image" - <<EOF
 FROM $image
 ENV NPY_DISABLE_CPU_FEATURES=AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL
 RUN /opt/miniconda3/envs/testbed/bin/python -m pip install --no-cache-dir "numpy==${numpy_version}" "pandas==1.5.3" "shapely<2" "cftime==1.5.2"
