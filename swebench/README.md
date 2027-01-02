@@ -29,7 +29,7 @@ bash scripts/run_swebench.sh \
     --split dev \
     --slice 0:5 \
     --workers 1 \
-    --config vica_base
+    --config vica_testing_enabled
 ```
 
 ### eval_swebench

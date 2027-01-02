@@ -46,6 +46,8 @@ class AgentConfig(BaseModel):
     """Enable Python syntax validation after file edits."""
     max_output_chars: int = 4000
     """Maximum number of characters retained in MCP tool output."""
+    testing_enabled: bool = True
+    """Enable 'run_tests' tool in mcp server."""
 
 
 class DefaultAgent:
@@ -67,6 +69,7 @@ class DefaultAgent:
             self.env,
             use_syntax_guard=self.config.use_syntax_guard,
             max_output_chars=self.config.max_output_chars,
+            testing_enabled=self.config.testing_enabled
         )
         self.mcp_client = create_mcp_client(self.mcp_server)
         self.mcp_tools = asyncio.run(discover_tools(self.mcp_client))
@@ -103,23 +106,32 @@ class DefaultAgent:
                 and self.action_history[-seq_len:] == self.action_history[-seq_len * 2:-seq_len]
             ):
                 if seq_len == 1:
-                    return (
-                        "\n<CRITICAL WARNING>"
+                    warning = (
+                        "\n<WARNING>"
                         "You have used identical tool calls twice in a row without "
                         "making progress. "
                         "Stop repeating these calls and try a different approach to "
-                        "achieve your current goal."
-                        "</CRITICAL WARNING>\n"
+                        "achieve your current goal.\n"
                     )
                 else:
-                    return (
-                        "\n<CRITICAL WARNING>"
+                    warning = (
+                        "\n<WARNING>"
                         "You are repeating a sequence of identical tool calls "
                         "without making progress. "
                         "Stop repeating these calls and try a different approach to "
-                        "achieve your current goal."
-                        "</CRITICAL WARNING>\n"
+                        "achieve your current goal.\n"
                     )
+
+                warning += (
+                    "<CRITICAL>"
+                    "REEVALUATE UNDERSTANDING OF PR DESCRIPTION AND CURRENT GOAL!\n"
+                    "DO NOT USE THE FOLLOWING TOOL CALL IN YOUR NEXT OUTPUT:\n"
+                    f"{self.action_history[-seq_len]}\n"
+                    "</CRITICAL>"
+                    "</WARNING>\n"
+                )
+
+                return warning
 
         return None
 

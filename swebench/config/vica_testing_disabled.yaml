@@ -107,6 +107,7 @@ agent:
   use_repetition_guard: true
   use_syntax_guard: true
   max_output_chars: 2000
+  testing_enabled: false
 
 environment:
   cwd: "/testbed"

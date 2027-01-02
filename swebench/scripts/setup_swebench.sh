@@ -44,8 +44,11 @@ source "$SWEBENCH_VENV_NAME/bin/activate"
 
 echo "Fetching configuration files!"
 curl -fL -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
-    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/swebench/config/vica_base.yaml \
-    -o config/vica_base.yaml >> ./setup.log 2>&1
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/swebench/config/vica_testing_enabled.yaml \
+    -o config/vica_testing_enabled.yaml >> ./setup.log 2>&1
+curl -fL -H "Cache-Control: no-cache" -H "Pragma: no-cache" \
+    https://raw.githubusercontent.com/viktorgudleifsson/vica_agent/main/swebench/config/vica_testing_disabled.yaml \
+    -o config/vica_testing_disabled.yaml >> ./setup.log 2>&1
 
 echo "Fetching scripts!"
 curl -fL -H "Cache-Control: no-cache" -H "Pragma: no-cache" \

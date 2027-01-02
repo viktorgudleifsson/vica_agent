@@ -18,7 +18,7 @@ SLICE=0:
 SPLIT=dev
 SUBSET=lite
 SIZE=7B
-CONFIG=vica_base
+CONFIG=vica_testing_enabled
 OUTPUT_DIR=""
 
 HELP_MSG="
@@ -29,7 +29,7 @@ $0
     --split SPLIT (dev: for development set, test: for full set [default:dev])
     --slice SLICE (Slice the dataset)
     --workers WORKERS (Amount of workers)
-    --config CONFIG (Configuration to use [default: vica_base])
+    --config CONFIG (Configuration to use [default: vica_testing_enabled])
     --output OUTPUT_DIR (Custom output directory [default: timestamp-based])
     \n"
 
